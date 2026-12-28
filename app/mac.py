@@ -141,9 +141,9 @@ def inventario_discos():
         n = _numero(fisicos[0]["DeviceIdentifier"])
         for v in [e, *e.get("Partitions", []), *e.get("APFSVolumes", [])]:
             puntos = [v.get("MountPoint")] + [x.get("SnapshotMountPoint") for x in v.get("MountedSnapshots") or []]
-            for p in dict.fromkeys(puntos):
+            for p in puntos:
                 # Solo lo que se ve en el Finder; los volumenes internos de macOS comparten el mismo espacio
-                if p == "/" or p and p.startswith("/Volumes/"):
+                if (p == "/" or p and p.startswith("/Volumes/")) and p not in [x["letra"] for x in partes]:
                     partes.append({"disco": n, "letra": p, "etiqueta": v.get("VolumeName") or os.path.basename(p)})
         if e.get("APFSPhysicalStores"):
             continue   # contenedor: no es un disco de verdad

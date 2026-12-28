@@ -125,6 +125,8 @@ comprobar("procesador", e["cpu"]["uso"] is not None and len(e["cpu"]["nucleos"])
 comprobar("temperatura no inventada en un Mac virtual", e["cpu"]["temp"] is None and e["gpu"].get("uso") is None, e["gpu"])
 comprobar("memoria", 0 < e["ram"]["pct"] < 100, e["ram"])
 comprobar("discos con unidades", any(u["libre"] for d in e["discos"] for u in d["unidades"]), e["discos"])
+letras = [u["letra"] for d in e["discos"] for u in d["unidades"]]
+comprobar("ninguna unidad repetida", len(letras) == len(set(letras)), letras)
 comprobar("lectura y escritura", any((d["escritura"] or 0) > 0 for d in e["discos"]))
 comprobar("red y ping", e["red"]["adaptador"] and e["red"]["bajada"] is not None and e["red"]["ping"] is not None, e["red"])
 print("ping al router fuera del panel:", sh(f"ping -c1 -t2 {e['red']['router']} | tail -2"))
@@ -182,6 +184,8 @@ with sync_playwright() as p:
                     comprobar(f"{s} sin «{palabra}»", False, t[max(0, t.index(palabra) - 80):t.index(palabra) + 60].replace("\n", " "))
             if g.evaluate("document.documentElement.scrollWidth>innerWidth"):
                 comprobar(f"{s} cabe a {ancho} px", False)
+            if g.evaluate("[...document.querySelectorAll('select')].some(e=>e.offsetWidth&&e.getBoundingClientRect().right>e.parentElement.getBoundingClientRect().right+1)"):
+                comprobar(f"{s}: lista dentro de su tarjeta a {ancho} px", False)
             g.screenshot(path=f"{SALIDA}/{ancho}-{s}.png", full_page=True)
         comprobar(f"sin errores en la página ({ancho})", not [c for c in consola if "favicon" not in c], consola[:5])
     n.close()
@@ -193,7 +197,7 @@ sh("pkill -x juego")
 time.sleep(5)
 print(api("/api/horas"), api("/api/juegos")["partidas"])
 comprobar("partida guardada", api("/api/juegos")["partidas"])
-comprobar("horas contadas", any(x[2] == "Juego Prueba" and x[4] > 40 and x[3] > 5 for x in api("/api/horas")))
+comprobar("horas contadas", any(x[1] == "Juego Prueba" and x[3] > 40 and x[2] > 5 for x in api("/api/horas")))
 
 print("== consumo")
 def cpu_total():

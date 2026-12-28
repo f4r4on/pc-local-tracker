@@ -7,7 +7,8 @@ Programa para Windows y Mac que vigila el equipo en tiempo real: procesador, gr�
 - **Requisitos en Mac:** chip Apple (M1 o posterior) y macOS 13 o posterior. No mide los FPS, porque macOS no lo permite.
 
 ## Descargarlo
-Los instaladores están en [Releases](https://github.com/f4r4on/pc-local-tracker/releases/latest): el `.exe` es para Windows y el `.dmg` para Mac.
+- **Windows:** el `.exe` de la [última versión](https://github.com/f4r4on/pc-local-tracker/releases/latest).
+- **Mac:** el `.dmg` de la [versión 1.2.0](https://github.com/f4r4on/pc-local-tracker/releases/tag/v1.2.0).
 
 ## Crear el instalador de Windows
 Hace falta Python 3.10 o posterior, de [python.org](https://www.python.org/downloads/), y no tener el programa ya instalado.

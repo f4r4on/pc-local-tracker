@@ -12,6 +12,7 @@ import time
 CARPETA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lhm")
 PAUSA = 2.0
 TIPOS = {"Temperature", "Fan", "Power"}
+TIPOS_GPU = TIPOS | {"Load", "Clock", "SmallData", "Control"}   # SmallData = memoria, en MB
 
 
 def emitir(obj):
@@ -50,15 +51,26 @@ def main():
         for sub in hw.SubHardware:
             recorrer(sub, salida)
 
+    def grafica(hw):
+        """Todo lo que da una tarjeta grafica (ya actualizada), de cualquier marca."""
+        datos = {}
+        for s in hw.Sensors:
+            tipo = str(s.SensorType)
+            if tipo in TIPOS_GPU and s.Value is not None:
+                datos.setdefault(f"{tipo}/{s.Name}", round(float(s.Value), 1))
+        return {"marca": str(hw.HardwareType), "nombre": str(hw.Name), "datos": datos}
+
     while True:
         inicio = time.monotonic()
-        salida = []
+        salida, gpus = [], []
         for hw in pc.Hardware:
             try:
                 recorrer(hw, salida)
+                if str(hw.HardwareType).startswith("Gpu"):
+                    gpus.append(grafica(hw))
             except Exception as e:  # un dispositivo que falla no detiene al resto
                 print(f"{hw.Name}: {e}", file=sys.stderr)
-        emitir({"sensores": salida})
+        emitir({"sensores": salida, "gpus": gpus})
         time.sleep(max(0.2, PAUSA - (time.monotonic() - inicio)))
 
 

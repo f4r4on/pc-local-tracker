@@ -3,15 +3,24 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
+using System.Reflection;
 using System.Security;
 using System.Security.Principal;
 using System.Text;
 using System.Threading;
 
+[assembly: AssemblyProduct(Comun.Nombre)]
+[assembly: AssemblyCompany(Comun.Autor)]
+[assembly: AssemblyCopyright("https://github.com/f4r4on/pc-local-tracker")]
+[assembly: AssemblyVersion(Comun.Version + ".0")]
+[assembly: AssemblyFileVersion(Comun.Version + ".0")]
+[assembly: AssemblyInformationalVersion(Comun.Version)]
+
 static class Comun
 {
     public const string Nombre = "PC Local Tracker";
-    public const string Version = "1.2.1";
+    public const string Autor = "f4r4on";
+    public const string Version = "1.2.2";
     public const string Tarea = "PC Local Tracker";
     public const string Url = "http://127.0.0.1:8765";
     public const string EventoSalir = @"Local\PanelPC.Salir";

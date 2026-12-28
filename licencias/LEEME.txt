@@ -21,11 +21,6 @@ LibreHardwareMonitor 0.9.6 - temperaturas, ventiladores y consumo
       https://github.com/Blacktempel/RAMSPDToolkit
   - HidSharp 2.6.4 (Apache 2.0)
       https://software.seekye.com/hidsharp
-  - Aga.Controls (BSD)
-  - OxyPlot 2.2.0 (MIT)
-      https://github.com/oxyplot/oxyplot
-  - TaskScheduler 2.12.2 (MIT)
-      https://github.com/dahall/taskscheduler
   - Bibliotecas .NET de Microsoft, archivos System.* y Microsoft.Bcl.* (MIT)
       https://github.com/dotnet/runtime
 

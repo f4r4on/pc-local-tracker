@@ -11,6 +11,8 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
+[assembly: System.Reflection.AssemblyTitle("PC Local Tracker")]
+
 static class PCLocalTracker
 {
     [STAThread]

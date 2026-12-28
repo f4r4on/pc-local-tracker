@@ -12,6 +12,8 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
+[assembly: AssemblyTitle("Instalador de PC Local Tracker")]
+
 static class Instalador
 {
     const string Clave = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PCLocalTracker";
@@ -84,7 +86,7 @@ static class Instalador
         {
             k.SetValue("DisplayName", Comun.Nombre);
             k.SetValue("DisplayVersion", Comun.Version);
-            k.SetValue("Publisher", "Hecho para este PC");
+            k.SetValue("Publisher", Comun.Autor);
             k.SetValue("DisplayIcon", Exe);
             k.SetValue("InstallLocation", Destino);
             k.SetValue("UninstallString", "\"" + Path.Combine(Destino, "Desinstalar.exe") + "\"");

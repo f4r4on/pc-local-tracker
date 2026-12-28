@@ -40,7 +40,9 @@ try {
     Copy-Carpeta "$py\DLLs" "$prog\python\DLLs" @('/XF', '_test*', 'tcl*.dll', 'tk*.dll', '_tkinter.pyd', '*.ico', '_ctypes_test.pyd')
     Copy-Carpeta "$py\Lib" "$prog\python\Lib" @('/XD', 'site-packages', 'test', 'tests', 'idlelib', 'tkinter', 'turtledemo', 'ensurepip', '__pycache__')
     Copy-Carpeta "$raiz\.venv\Lib\site-packages" "$prog\python\Lib\site-packages" @('/XD', 'pip', 'pip-*', '__pycache__')
-    foreach ($d in 'app', 'lhm', 'presentmon') { Copy-Carpeta "$raiz\$d" "$prog\$d" @('/XD', '__pycache__') }
+    foreach ($d in 'app', 'presentmon') { Copy-Carpeta "$raiz\$d" "$prog\$d" @('/XD', '__pycache__') }
+    # De LibreHardwareMonitor solo hace falta la biblioteca, no su programa con ventanas
+    Copy-Carpeta "$raiz\lhm" "$prog\lhm" @('/LEV:1', '/XF', 'LibreHardwareMonitor.exe*', 'Aga.Controls.*', 'OxyPlot*.dll', 'Microsoft.Win32.TaskScheduler.dll', '*.pdb', '*.xml')
     Copy-Item "$raiz\GUIA.md" $prog
     Copy-Carpeta "$raiz\licencias\windows" "$prog\licencias" @()
     Copy-Item "$raiz\licencias\LEEME.txt" "$prog\licencias"

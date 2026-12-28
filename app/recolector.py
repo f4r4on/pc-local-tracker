@@ -55,6 +55,42 @@ def powershell(guion):
                        capture_output=True, timeout=60, creationflags=SIN_VENTANA, env=entorno)
     return json.loads(r.stdout.decode("utf-8", "replace"))
 
+# LibreHardwareMonitor llama distinto a estos sensores en cada marca: Intel "CPU Package"; AMD, los demas.
+CPU_TEMP = ("CPU Package", "Core (Tctl/Tdie)", "Core (Tdie)", "Core (Tctl)", "Core Max", "CPU Cores")
+CPU_VATIOS = ("CPU Package", "Package")
+
+
+def elegir_gpu(gpus):
+    """La grafica principal: NVIDIA si la hay; si no, la que tenga mas memoria propia (no la integrada)."""
+    def memoria(g):
+        d = g["datos"]
+        return d.get("SmallData/GPU Memory Total") or d.get("SmallData/D3D Dedicated Memory Total") or 0
+    return max(gpus, key=lambda g: (g["marca"] == "GpuNvidia", memoria(g)), default=None)
+
+
+def leer_gpu_lhm(g):
+    """Datos de una grafica segun LibreHardwareMonitor. Lo que no ofrece queda en None."""
+    d = g["datos"]
+
+    def dato(tipo, *nombres, cero=False):
+        return next((d[f"{tipo}/{n}"] for n in nombres if d.get(f"{tipo}/{n}") is not None
+                     and (cero or d[f"{tipo}/{n}"] > 0)), None)
+    total = dato("SmallData", "GPU Memory Total", "D3D Dedicated Memory Total")
+    usada = dato("SmallData", "GPU Memory Used", "D3D Dedicated Memory Used", cero=True) if total else None
+    pct = dato("Control", "GPU Fan", cero=True)
+    return {
+        "uso": dato("Load", "GPU Core", "D3D 3D", cero=True),
+        "vram_usada": int(usada * 2**20) if usada is not None else None, "vram_total": int(total * 2**20) if total else None,
+        "vram_pct": round(usada * 100 / total, 1) if usada is not None else None,
+        "temp": dato("Temperature", "GPU Core"),
+        "punto_caliente": dato("Temperature", "GPU Hot Spot"),
+        "temp_mem": dato("Temperature", "GPU Memory Junction", "GPU Memory"),
+        "vatios": dato("Power", "GPU Total", "GPU Package", "GPU PPT", "GPU Power"), "vatios_max": None,
+        "mhz": dato("Clock", "GPU Core"), "mhz_mem": dato("Clock", "GPU Memory"),
+        "ventilador_pct": round(pct) if pct is not None else None,
+        "ventiladores": [{"nombre": k[4:], "rpm": v} for k, v in d.items() if k.startswith("Fan/")],
+    }
+
 
 class Recolector:
     def __init__(self, historial):
@@ -84,10 +120,10 @@ class Recolector:
         self.velocidad = None  # lo asigna el servidor
         self._io = self._red = None
         self.frec = None
-        self.nvml = None
+        self.gpus = []    # graficas que ve LibreHardwareMonitor
+        self.nvml, self.nvml_reintento = None, 0
         if not MAC:
             self._intentar("frecuencia", self._abrir_frecuencia)
-            self._intentar("gpu", self._abrir_nvml)
 
     def _intentar(self, nombre, f, defecto=None):
         try:
@@ -182,6 +218,7 @@ class Recolector:
                     if "error" in d:
                         self.lhm_error = d["error"]
                     else:
+                        self.gpus = d.get("gpus", [])
                         self.lhm, self.lhm_ts, self.lhm_error = d["sensores"], time.monotonic(), None
                         espera = 10
                 self.proc.wait()
@@ -198,6 +235,11 @@ class Recolector:
         if time.monotonic() - self.lhm_ts > 15:
             return []
         return [(n, v) for h, t, n, v in self.lhm if h == hw and t == tipo and (nombre is None or n == nombre)]
+
+    def _primero(self, hw, tipo, nombres):
+        """Valor del primer sensor de la lista que tenga lectura real, por orden de preferencia."""
+        valores = {n: v for n, v in reversed(self._sensor(hw, tipo)) if v > 0}
+        return next((valores[n] for n in nombres if n in valores), None)
 
     def _motivo_placa(self):
         if self.lhm_error:
@@ -220,7 +262,23 @@ class Recolector:
     def _motivo_cpu(self):
         if MAC and self.mac and not self.mac["virtual"] and not self.lhm_error:
             return "macmon no encuentra este sensor en tu Mac."
-        return self._motivo_placa()
+        return self._motivo_placa().replace("en tu placa", "en tu procesador")
+
+    def _motivo_gpu(self):
+        if self.nvml:
+            return "El controlador de NVIDIA no da este dato en tu tarjeta."
+        if self.lhm_error:
+            return self.lhm_error
+        if not self.lhm_ts:
+            return "Esperando la primera lectura."
+        return ("Tu tarjeta gráfica o su controlador no dan este dato." if self.gpus
+                else "No se ha encontrado ninguna tarjeta gráfica compatible. Comprueba que su controlador está instalado.")
+
+    def _motivo_vram(self):
+        if self.nvml and not self.lhm_error and self.lhm_ts:
+            return ("LibreHardwareMonitor no puede leerla en tu tarjeta. NVIDIA no publica cómo obtenerla y solo funciona "
+                    "en algunos modelos, sobre todo con memoria GDDR6X o posterior. No significa que la tarjeta esté mal.")
+        return self._motivo_gpu()
 
     # ----- cada segundo -----
     def _bucle_principal(self):
@@ -267,6 +325,7 @@ class Recolector:
             "ts": ts, "sistema": self.sistema, "cpu": cpu, "ram": ram, "gpu": gpu, "placa": placa,
             "discos": discos, "red": red, "avisos": activos, "errores": dict(self.errores),
             "motivos": {"placa": self._motivo_placa(), "cpu": self._motivo_cpu(),
+                        "gpu": None if MAC else self._motivo_gpu(), "vram": None if MAC else self._motivo_vram(),
                         "lhm": self.lhm_error or ("macOS no ofrece este sensor." if MAC else "LibreHardwareMonitor no ofrece este sensor.")},
             "velocidad": self.velocidad.estado if self.velocidad else None,
             "juegos": juegos, "alarmas": self._intentar("alarmas", self.alarmas.revisar), "procesos": self.procesos.top, "dispositivos": self.disp.lista, "lan": self.lan.estado,
@@ -286,8 +345,8 @@ class Recolector:
                 nucleos, f = [u for u, _ in propios], [f for _, f in propios]
                 mhz = [round(sum(f) / len(f)), *f]
         # Sin controlador, LibreHardwareMonitor devuelve 0 en estos sensores: no es una lectura real.
-        temp = next((v for _, v in self._sensor("Cpu", "Temperature", "Core (Tctl/Tdie)") if v > 0), None)
-        vatios = next((v for _, v in self._sensor("Cpu", "Power", "Package") if v > 0), None)
+        temp = self._primero("Cpu", "Temperature", CPU_TEMP)
+        vatios = self._primero("Cpu", "Power", CPU_VATIOS)
         return {"uso": uso, "nucleos": nucleos,
                 "mhz": mhz[0] if mhz else None, "mhz_nucleos": mhz[1:] if mhz else None,
                 "temp": temp, "vatios": vatios}
@@ -299,10 +358,19 @@ class Recolector:
     def _gpu(self):
         if MAC:
             return dict(self.mac["gpu"]) if self.mac and time.monotonic() - self.lhm_ts < 15 else {}
+        # NVIDIA se lee con su propia biblioteca; el resto de marcas, con LibreHardwareMonitor.
+        if self.nvml is None and time.monotonic() >= self.nvml_reintento:
+            try:
+                self._abrir_nvml()
+            except Exception:  # no hay grafica NVIDIA o su controlador se esta actualizando
+                self.nvml_reintento = time.monotonic() + 30
         n = self.nvml
         if n is None:
-            self._abrir_nvml()
-            n = self.nvml
+            g = elegir_gpu(self.gpus) if time.monotonic() - self.lhm_ts < 15 else None
+            if g is None:
+                return {}
+            self.sistema["gpu"] = g["nombre"]
+            return leer_gpu_lhm(g)
 
         def leer(f):
             try:

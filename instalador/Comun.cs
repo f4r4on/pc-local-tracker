@@ -11,7 +11,7 @@ using System.Threading;
 static class Comun
 {
     public const string Nombre = "PC Local Tracker";
-    public const string Version = "1.1.0";
+    public const string Version = "1.2.0";
     public const string Tarea = "PC Local Tracker";
     public const string Url = "http://127.0.0.1:8765";
     public const string EventoSalir = @"Local\PanelPC.Salir";

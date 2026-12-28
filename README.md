@@ -6,6 +6,9 @@ Programa para Windows y Mac que vigila el equipo en tiempo real: procesador, gr�
 - **Requisitos en Windows:** Windows 10 u 11 de 64 bits. Los datos de la gráfica son para NVIDIA.
 - **Requisitos en Mac:** chip Apple (M1 o posterior) y macOS 13 o posterior. No mide los FPS, porque macOS no lo permite.
 
+## Descargarlo
+Los instaladores están en [Releases](https://github.com/f4r4on/pc-local-tracker/releases/latest): el `.exe` es para Windows y el `.dmg` para Mac.
+
 ## Crear el instalador de Windows
 Hace falta Python 3.10 o posterior, de [python.org](https://www.python.org/downloads/), y no tener el programa ya instalado.
 

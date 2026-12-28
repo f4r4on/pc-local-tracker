@@ -214,8 +214,8 @@ def alarmas(d: dict):
 
 
 @app.get("/api/horas")
-def horas():
-    return historial.horas_juego()
+def horas(desde: str = ""):
+    return historial.horas_juego(desde)
 
 
 @app.get("/api/ajustes")

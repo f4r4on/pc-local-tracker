@@ -40,8 +40,12 @@ La CPU y la placa necesitan además **PawnIO**, un controlador de bajo nivel. Ya
 - Puedes tener varios juegos abiertos (hasta 4) y ver los FPS de cada uno. Los picos y los FPS medios se apuntan solo al que tienes delante, así que el que dejas de fondo no se mezcla.
 
 ## Horas de juego
-- La pestaña muestra las horas por día, por semana (de lunes a domingo) y por mes, de todos los juegos o de uno solo.
-- Cada juego tiene su color. Pasa el ratón por un trozo de la barra (o tócalo) para ver las horas de ese juego. Los cinco más jugados tienen color propio; el resto se junta en gris como «Otros juegos», y al pasar por encima se ve cada uno.
+- Elige **Día**, **Semana** (de lunes a domingo), **Mes**, **Año** o **Todo**, y muévete con las flechas o la lista para revisar cualquier fecha registrada.
+- Pulsa una barra o una fecha del detalle para entrar en ella: de un año a un mes, y de un mes a un día.
+- **Clasificación:** los tres más jugados del periodo y la lista completa, con el top 10, 50, 100 o todos.
+- **Buscar juego:** al pulsar en el buscador salen todos los juegos registrados. Elige uno para ver solo sus horas; quita el filtro con el botón «✕».
+- El registro no se borra con el tiempo. Está en el mismo archivo que el resto del historial.
+- Cada juego tiene su color. Pasa el ratón por un trozo de la barra (o tócalo) para ver las horas de ese juego. Los cinco más jugados del año tienen color propio; el resto se junta en gris como «Otros juegos», y al pasar por encima se ve cada uno.
 - Cuenta todo el tiempo que el juego está en marcha, también minimizado o de fondo (útil para los juegos idle). **Delante** es la parte con su ventana en primer plano.
 - Si tienes dos juegos a la vez, suman los dos: el total del día puede ser mayor que las horas que has estado en el PC.
 - Con el PC suspendido no cuenta.

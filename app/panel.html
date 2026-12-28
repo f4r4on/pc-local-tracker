@@ -102,13 +102,22 @@ td.r,th.r{text-align:right}
 .largo{overflow-wrap:anywhere}
 table button{padding:3px 10px}
 .aviso{background:var(--sup);border:1px solid var(--mal);border-radius:8px;padding:9px 14px}
-button,select,input[type=number],input[type=text],input[type=time]{font:inherit;color:var(--tinta);background:var(--sup2);border:1px solid #474747;border-radius:6px;padding:7px 14px;max-width:100%}
+button,select,input[type=number],input[type=text],input[type=search],input[type=date],input[type=time]{font:inherit;color:var(--tinta);background:var(--sup2);border:1px solid #474747;border-radius:6px;padding:7px 14px;max-width:100%}
 button{cursor:pointer}button:hover{background:#303030}button:disabled{opacity:.5;cursor:default}
 button[aria-pressed=true]{background:var(--tinta);color:#0b0b0b;border-color:var(--tinta)}
 :focus-visible{outline:2px solid var(--c1);outline-offset:2px}
 input[type=number]{width:84px}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--c1);vertical-align:middle}
 .filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.enl{background:none;border:0;padding:0!important;text-align:left;border-radius:3px;overflow-wrap:anywhere}
+.enl:hover{background:none;text-decoration:underline}
+.filtros[hidden]{display:none}.busca{margin-left:auto}#gHoras canvas{cursor:pointer}
+.tabla.alta{max-height:560px}
+.podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin-top:14px;text-align:center}
+.pod .enl{text-align:center;font-weight:600}
+.pod .esc{margin-top:8px;background:var(--sup2);border-top:4px solid;border-radius:8px 8px 0 0;font-size:26px;font-weight:600;display:grid;place-items:center;height:56px}
+.pod.p1{order:2}.pod.p1 .esc{height:104px;font-size:34px}.pod.p2{order:1}.pod.p2 .esc{height:78px}.pod.p3{order:3}
+.podio>.porque{grid-column:1/-1;text-align:left;margin:0}
 .tabla{overflow:auto;max-height:420px;margin-top:10px}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
 th{color:var(--tinta2);font-weight:400;text-align:left;position:sticky;top:0;background:var(--sup)}
@@ -203,12 +212,18 @@ th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--linea)}
   </section>
 
   <section id="s-horas" hidden>
+    <div class="filtros"><span id="oModos" class="filtros" role="group" aria-label="Periodo" style="margin:0"></span>
+      <label class="busca">Buscar juego <input type="search" id="oBuscar" autocomplete="off" placeholder="Escribe un nombre"></label><span id="oFiltro"></span></div>
+    <div class="tar sinpl" id="oRes" hidden style="margin-bottom:14px"><div class="fila"><h3 id="oResH"></h3><button id="oCerrar">Cerrar</button></div><div class="tabla" id="oResT"></div></div>
+    <div class="filtros"><button id="oAnt" aria-label="Periodo anterior">‹</button><select id="oPer" aria-label="Periodo que se ve"></select><input type="date" id="oDia" aria-label="Día que se ve" hidden><button id="oSig" aria-label="Periodo siguiente">›</button><button id="oHoy">Ir a hoy</button></div>
     <div class="rej" id="oTot"></div>
-    <div class="filtros" style="margin:14px 0"><span id="oModos" class="filtros" style="margin:0"></span><label>Juego <select id="oJuego"></select></label></div>
-    <div class="tar"><h2 id="oTit">Horas jugadas</h2><div class="graf" id="gHoras" style="height:220px"></div><div class="ley juegos" id="lHoras"></div></div>
+    <div class="tar" id="oFicha" hidden><h2 id="oFichaH">Ficha del juego</h2><div id="oFichaD"></div></div>
+    <div class="tar"><h2 id="oTit">Horas</h2><div class="graf" id="gHoras" style="height:220px"></div><div class="ley juegos" id="lHoras"></div><p class="porque">Pulsa una barra para ver esa fecha.</p></div>
     <div class="rej ancha">
-      <div class="tar"><h2>Por juego</h2><div class="tabla" id="oPorJuego"></div></div>
-      <div class="tar"><h2>Detalle por fechas</h2><div class="tabla" id="oDetalle"></div></div>
+      <div class="tar"><h2>Clasificación</h2><div class="podio" id="oPodio"></div>
+        <div class="filtros" id="oTopes" role="group" aria-label="Cuántos juegos se ven" style="margin:14px 0 0"><button data-k="10" aria-pressed="true">Top 10</button><button data-k="50" aria-pressed="false">Top 50</button><button data-k="100" aria-pressed="false">Top 100</button><button data-k="100000" aria-pressed="false">Todos</button></div>
+        <div class="tabla alta" id="oRank"></div><p class="porque" id="oMas"></p></div>
+      <div class="tar" id="oDetT"><h2 id="oDetH">Detalle</h2><div class="tabla alta" id="oDetalle"></div></div>
     </div>
     <p class="porque" id="oDesde"></p>
   </section>
@@ -324,6 +339,8 @@ class Grafica{
     for(const x of["pointermove","pointerdown"])this.c.addEventListener(x,e=>this.mover(e));
     // Con el dedo, la información se queda hasta tocar otra cosa.
     this.c.addEventListener("pointerleave",e=>{if(e.pointerType!="touch")this.soltar()});
+    // Con el dedo no: el primer toque es para leer la barra.
+    if(op.barras)this.c.addEventListener("click",e=>{const i=this.i;if(this.op.clic&&i!=null&&e.pointerType!="touch"){this.soltar();this.op.clic(i)}});
     document.addEventListener("pointerdown",e=>{if(this.i!=null&&e.target!=this.c)this.soltar()});
   }
   soltar(){this.i=this.sel=null;$("pista").hidden=true;this.pintar()}
@@ -361,7 +378,7 @@ class Grafica{
     if(mx==null){
       mx=this.op.minMax||1;
       for(let i=0;i<k;i++){const vs=series.map(s=>s.v[i]||0);mx=Math.max(mx,this.op.barras?vs.reduce((a,b)=>a+b,0):Math.max(...vs))}
-      if(this.op.eje===ejeH)mx=[1,2,4,6,8,12,16,24,40,60,80,120,200,400,800].map(f=>f*3600).find(f=>f>=mx)||mx;
+      if(this.op.eje===ejeH)mx=[1,2,4,6,8,12,16,24,40,60,80,120,200,400,800,1200,2000,4000,8000].map(f=>f*3600).find(f=>f>=mx)||mx;
       else{const p=10**Math.floor(Math.log10(mx));mx=[1,2,2.5,5,10].map(f=>f*p).find(f=>f>=mx)}
     }
     const Y=v=>z.a+al*(1-Math.min(v,mx)/mx);
@@ -614,62 +631,135 @@ async function cargarDescargas(){try{const f=await api("/api/descargas");
   poner("wHist",tablaDe(["Fecha","Archivo","Programa","Tamaño","Estado"],f.map(d=>[fecha(d.ts),esc(d.nombre),esc(d.programa),bytes(d.bytes),esc(d.estado[0].toUpperCase()+d.estado.slice(1))]),"Aquí quedarán las que terminen con el panel abierto."))}catch{}}
 
 /* ---------- Horas de juego ---------- */
-let horas=[],modo="d";
-const MODOS={d:["Por día","Hoy",14],s:["Por semana","Esta semana",12],m:["Por mes","Este mes",12]};
-// Primer día del periodo que está k periodos atrás (las semanas empiezan en lunes)
-const inicioP=(m,k=0,f=new Date())=>m=="d"?new Date(f.getFullYear(),f.getMonth(),f.getDate()-k):m=="s"?new Date(f.getFullYear(),f.getMonth(),f.getDate()-(f.getDay()+6)%7-7*k):new Date(f.getFullYear(),f.getMonth()-k,1);
-const etqP=(t,largo)=>{const d=new Date(t*1000);return modo=="m"?d.toLocaleDateString("es-ES",{month:largo?"long":"short",year:largo?"numeric":undefined}):largo?(modo=="s"?"Semana del ":"")+d.toLocaleDateString("es-ES",{weekday:modo=="s"?undefined:"short",day:"numeric",month:"short"}):dia(t)};
+// horas: [fecha, dia, juego, segundos con la ventana delante, segundos en marcha (también minimizado)], por orden de día
+let horas=[],horasHasta="",modo="m",ancla=new Date(),juegoSel="",tope=10,cubo="d";
+const MODOS={d:"Día",s:"Semana",m:"Mes",a:"Año",t:"Todo"};
+const F=(y,m=0,d=1)=>new Date(y,m,d),hoy0=()=>{const h=new Date();return F(h.getFullYear(),h.getMonth(),h.getDate())};
+const isoD=f=>`${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,"0")}-${String(f.getDate()).padStart(2,"0")}`;
+// [inicio, fin) del periodo que contiene la fecha f, o del que está k periodos después (las semanas empiezan en lunes)
+const rangoP=(m,f=new Date(),k=0)=>{const y=f.getFullYear(),M=f.getMonth(),d=f.getDate(),l=d-(f.getDay()+6)%7+7*k;
+  return m=="d"?[F(y,M,d+k),F(y,M,d+k+1)]:m=="s"?[F(y,M,l),F(y,M,l+7)]:m=="m"?[F(y,M+k),F(y,M+k+1)]:m=="a"?[F(y+k),F(y+k+1)]:[horas.length?horas[0][0]:hoy0(),F(hoy0().getFullYear(),hoy0().getMonth(),hoy0().getDate()+1)]};
+const en=([a,b],f=horas)=>f.filter(x=>x[0]>=a&&x[0]<b);
 const sumar=(f,i=4)=>f.reduce((a,x)=>a+x[i],0);
-const entre=(m,k,f=horas)=>{const a=inicioP(m,k),b=inicioP(m,k-1);return f.filter(x=>x[0]>=a&&x[0]<b)};
-// horas: [fecha, dia, juego, segundos con la ventana delante, segundos en marcha (también minimizado)]
-async function leerHoras(){horas=(await api("/api/horas")).map(x=>{const[a,m,d]=x[0].split("-").map(Number);return[new Date(a,m-1,d),...x]});repartirColores()}
-// Un color fijo para cada uno de los 5 juegos más jugados del último año, por orden de estreno; el resto va junto en gris.
-// Ni verde, ni ámbar, ni rojo: esos indican estados.
-const CJ=[C1,C2,"#1aacbd","#a06be8","#bf7f45"],GRIS="#8a8a8a",OTROS="Otros juegos";let colorJ=new Map();
-const colorDe=j=>colorJ.get(j)||GRIS;
-function repartirColores(){
-  const año=inicioP("d",365),tot=new Map(),orden=[];
-  for(const x of horas)if(x[4]>0){if(!orden.includes(x[2]))orden.push(x[2]);if(x[0]>=año)tot.set(x[2],(tot.get(x[2])||0)+x[4])}
-  const top=[...tot].sort((a,b)=>b[1]-a[1]).slice(0,CJ.length).map(x=>x[0]);
-  colorJ=new Map(orden.filter(j=>top.includes(j)).map((j,i)=>[j,CJ[i]]));
+const fd=(f,o)=>f.toLocaleDateString("es-ES",o),mayus=t=>t[0].toUpperCase()+t.slice(1);
+const nomP=(m,f)=>{if(m=="t")return"Todo el registro";if(m=="a")return String(f.getFullYear());if(m=="m")return mayus(fd(f,{month:"long",year:"numeric"}));if(m=="d")return mayus(fd(f,{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
+  const[a,b]=rangoP("s",f);return`Semana del ${fd(a,{day:"numeric",month:"short"})} al ${fd(F(b.getFullYear(),b.getMonth(),b.getDate()-1),{day:"numeric",month:"short",year:"numeric"})}`};
+const etqP=(t,largo)=>{const f=new Date(t*1000);return largo?nomP(cubo,f):cubo=="a"?String(f.getFullYear()):cubo=="m"?fd(f,{month:"short"}):modo=="m"?fd(f,{day:"numeric",month:"short"}):fd(f,{weekday:"short",day:"numeric"})};
+// Los días pasados ya no cambian: después de la primera vez solo se piden los últimos.
+async function leerHoras(){
+  const desde=horasHasta,hoy=isoD(new Date()),r=await api("/api/horas"+(desde?"?desde="+desde:""));
+  horas=(desde?horas.filter(x=>x[1]<desde):[]).concat(r.map(x=>[F(+x[0].slice(0,4),+x[0].slice(5,7)-1,+x[0].slice(8)),...x]));horasHasta=hoy;
+  const año=F(hoy0().getFullYear()-1,hoy0().getMonth(),hoy0().getDate());colorJ=coloresDe(horas.filter(x=>x[0]>=año));
 }
-function serieH(m,num,f){
-  const ks=Array.from({length:num},(_,i)=>num-1-i),por=ks.map(k=>{const p=new Map();for(const x of entre(m,k,f))p.set(x[2],(p.get(x[2])||0)+x[4]);return new Map([...p].filter(x=>x[1]>=30))});
-  const hay=new Set(por.flatMap(p=>[...p.keys()])),series=[...colorJ].filter(([j])=>hay.has(j)).map(([nombre,color])=>({nombre,color,v:por.map(p=>p.get(nombre)||0)}));
-  const resto=[...hay].filter(j=>!colorJ.has(j));
+// Un color para cada uno de los 5 juegos más jugados, por orden de estreno; el resto va junto en gris.
+// Ni verde, ni ámbar, ni rojo: esos indican estados.
+const CJ=[C1,C2,"#1aacbd","#a06be8","#bf7f45"],GRIS="#8a8a8a",OTROS="Otros juegos";let colorJ=new Map(),colorV=colorJ;
+const colorDe=j=>colorV.get(j)||GRIS;
+const porJuego=f=>{const p=new Map();for(const x of f){const v=p.get(x[2])||[0,0,0];v[0]+=x[4];v[1]+=x[3];if(x[4]>=30)v[2]++;p.set(x[2],v)}return[...p].filter(x=>x[1][0]>=30).sort((a,b)=>b[1][0]-a[1][0]||a[0].localeCompare(b[0]))};
+function coloresDe(f,fijos=new Map()){
+  const top=porJuego(f).slice(0,CJ.length).map(x=>x[0]),orden=[...new Set(f.map(x=>x[2]))].filter(j=>top.includes(j)),libres=CJ.filter(c=>!top.some(j=>fijos.get(j)==c));
+  return new Map(orden.map(j=>[j,fijos.get(j)||libres.shift()]));
+}
+// bs: principio de cada barra y, al final, el fin de la última
+function serieH(bs,f,col){
+  const por=bs.slice(1).map(()=>new Map());let i=0;
+  for(const x of f){if(x[0]<bs[0])continue;while(i<por.length&&x[0]>=bs[i+1])i++;if(i==por.length)break;por[i].set(x[2],(por[i].get(x[2])||0)+x[4])}
+  for(const p of por)for(const[j,v]of p)if(v<30)p.delete(j);
+  const hay=new Set(por.flatMap(p=>[...p.keys()])),series=[...col].filter(([j])=>hay.has(j)).map(([nombre,color])=>({nombre,color,v:por.map(p=>p.get(nombre)||0)}));
+  const resto=[...hay].filter(j=>!col.has(j));
   if(resto.length==1)series.push({nombre:resto[0],color:GRIS,v:por.map(p=>p.get(resto[0])||0)});
-  else if(resto.length){const partes=por.map(p=>[...p].filter(([j])=>!colorJ.has(j)).sort((a,b)=>b[1]-a[1]));series.push({nombre:OTROS,color:GRIS,partes,v:partes.map(p=>p.reduce((a,x)=>a+x[1],0))})}
-  return[ks.map(k=>inicioP(m,k)/1000),series];
+  else if(resto.length){const partes=por.map(p=>[...p].filter(([j])=>!col.has(j)).sort((a,b)=>b[1]-a[1]));series.push({nombre:OTROS,color:GRIS,partes,v:partes.map(p=>p.reduce((a,x)=>a+x[1],0))})}
+  return[bs.slice(0,-1).map(b=>b/1000),series];
 }
 // Dibuja las barras y su leyenda; al pasar por un nombre se resalta ese juego en todas.
-function barrasH(g,ley,m,num,f){
-  const[t,s]=serieH(m,num,f);G[g].datos(t,s);poner(ley,s.map(x=>`<span data-j="${esc(x.nombre)}">${pinta(x.color)}${esc(x.nombre)}</span>`).join(""));
+function barrasH(g,ley,bs,f,col){
+  const[t,s]=serieH(bs,f,col);G[g].datos(t,s);poner(ley,s.map(x=>`<span data-j="${esc(x.nombre)}">${pinta(x.color)}${esc(x.nombre)}</span>`).join(""));
   $(ley).onpointerover=e=>{G[g].sel=e.target.closest("[data-j]")?.dataset.j||null;G[g].pintar()};
   $(ley).onpointerleave=()=>{G[g].sel=null;G[g].pintar()};
 }
-async function cargarHoras(){
-  try{await leerHoras()}catch(e){poner("oDesde","No se pudieron leer las horas: "+esc(e.message));return}
-  const js=[...new Set(horas.map(x=>x[2]))].sort((a,b)=>a.localeCompare(b)),s=$("oJuego"),v=s.value;
-  poner(s,'<option value="">Todos</option>'+js.map(j=>`<option value="${esc(j)}">${esc(j)}</option>`).join(""));s.value=js.includes(v)?v:"";
-  const f=s.value?horas.filter(x=>x[2]==s.value):horas,num=MODOS[modo][2];
-  poner("oTot",Object.keys(MODOS).map(m=>`<div class="tar"><h2>${MODOS[m][1]}</h2><div class="num">${durar(sumar(entre(m,0,f)))}</div></div>`).join(""));
-  poner("oTit","Horas jugadas "+MODOS[modo][0].toLowerCase());barrasH("gHoras","lHoras",modo,num,f);
-  const c=x=>{const a=sumar(x),j=sumar(x,3);return a<30?"—":durar(a)+(a-j>=60?`<div class="sec">delante ${durar(j)}</div>`:"")};
-  const fj=(s.value?[s.value]:js).map(j=>[j,horas.filter(x=>x[2]==j)]).sort((a,b)=>sumar(b[1])-sumar(a[1]));
-  poner("oPorJuego",tablaDe(["Juego","Hoy","Esta semana","Este mes","Total"],fj.map(([j,x])=>[pinta(colorDe(j))+esc(j),c(entre("d",0,x)),c(entre("s",0,x)),c(entre("m",0,x)),c(x)]),"Todavía no hay horas. Abre un juego y empezarán a contar."));
-  const det=[];for(let k=0;k<num;k++){const x=entre(modo,k,f);if(!x.length)continue;const p=new Map();for(const y of x)p.set(y[2],(p.get(y[2])||0)+y[4]);
-    det.push([esc(etqP(inicioP(modo,k)/1000,1)),durar(sumar(x)),[...p].filter(y=>y[1]>=30).sort((a,b)=>b[1]-a[1]).map(([j,t])=>`${pinta(colorDe(j))}${esc(j)}: ${durar(t)}`).join("<br>")||"—"])}
-  poner("oDetalle",tablaDe([{d:"Día",s:"Semana",m:"Mes"}[modo],"Jugado","Juegos"],det,"Sin horas en este periodo."));
-  poner("oDesde","Cuenta todo el tiempo que el juego está en marcha, también minimizado o de fondo. «Delante» es la parte con su ventana en primer plano. Si tienes dos juegos a la vez, suman los dos. Solo se mide con el programa en marcha"+(horas.length?`; la primera anotación es del ${dia(horas[0][0]/1000)}.`:"."));
+// Barras de cada vista: los días de la semana o del mes, los meses del año o los años
+function barrasDe(){
+  const r=rangoP(modo=="d"?"s":modo,ancla);let[a,b]=r;const bs=[];
+  if(modo=="t"){const y0=a.getFullYear(),y1=hoy0().getFullYear();if(y0<y1){cubo="a";for(let y=y0;y<=y1+1;y++)bs.push(F(y));return bs}[a,b]=[F(y0),F(y0+1)]}
+  cubo=modo=="a"||modo=="t"?"m":"d";
+  for(let i=0;;i++){const f=cubo=="m"?F(a.getFullYear(),i):F(a.getFullYear(),a.getMonth(),a.getDate()+i);bs.push(f);if(f>=b)return bs}
 }
-$("oModos").innerHTML=Object.entries(MODOS).map(([k,x])=>`<button data-m="${k}" aria-pressed="${k==modo}">${x[0]}</button>`).join("");
-$("oModos").onclick=e=>{const m=e.target.dataset.m;if(!m)return;modo=m;for(const b of $("oModos").children)b.setAttribute("aria-pressed",b.dataset.m==m);cargarHoras()};
-$("oJuego").onchange=()=>cargarHoras();
+const bJ=j=>`<button class="enl" data-j="${esc(j)}" title="Ver solo este juego">${pinta(colorDe(j))}${esc(j)}</button>`;
+const bF=(m,f)=>`<button class="enl" data-ir="${m}" data-f="${isoD(f)}">${esc(m=="m"?mayus(fd(f,{month:"long",year:"numeric"})):m=="a"?f.getFullYear():mayus(fd(f,{weekday:"short",day:"numeric",month:"short",year:"numeric"})))}</button>`;
+const mejor=(f,m)=>{const p=new Map();for(const x of f){const k=+rangoP(m,x[0])[0];p.set(k,(p.get(k)||0)+x[4])}const[k,v]=[...p].sort((a,b)=>b[1]-a[1])[0]||[];return v>=30?[new Date(k),v]:null};
+const pct=(v,t)=>{const p=100*v/t;return p<1?"menos del 1 %":n(p)+" %"};
+async function cargarHoras(){try{await leerHoras()}catch(e){poner("oDesde","No se pudieron leer las horas: "+esc(e.message));return}dibujarHoras()}
+function dibujarHoras(){
+  if(juegoSel&&!horas.some(x=>x[2]==juegoSel))juegoSel="";
+  const R=rangoP(modo,ancla),todas=en(R),de=f=>juegoSel?f.filter(x=>x[2]==juegoSel):f,f=de(todas),tot=sumar(f),rank=porJuego(todas),totT=rank.reduce((a,x)=>a+x[1][0],0);
+  const grupo=modo=="t"?horas:en(rangoP("a",ancla));colorV=ancla.getFullYear()==hoy0().getFullYear()&&modo!="t"?colorJ:coloresDe(grupo,colorJ);
+  // Navegación
+  for(const b of $("oModos").children)b.setAttribute("aria-pressed",b.dataset.m==modo);
+  const prim=horas.length?horas[0][0]:hoy0();
+  $("oAnt").disabled=modo=="t"||R[0]<=prim;$("oSig").disabled=modo=="t"||R[1]>hoy0();$("oHoy").disabled=modo=="t"||(R[0]<=hoy0()&&R[1]>hoy0());
+  $("oDia").hidden=modo!="d";$("oPer").hidden=modo=="d"||modo=="t";$("oDia").min=isoD(prim);$("oDia").max=isoD(hoy0());$("oDia").value=isoD(ancla);
+  if(modo!="d"&&modo!="t"){
+    const p=new Map([[+R[0],0],[+rangoP(modo)[0],0]]);for(const x of de(horas)){const k=+rangoP(modo,x[0])[0];p.set(k,(p.get(k)||0)+x[4])}
+    if(document.activeElement!=$("oPer"))poner("oPer",[...p].sort((a,b)=>b[0]-a[0]).map(([k,v])=>`<option value="${k}">${esc(nomP(modo,new Date(k)))}${v>=30?" · "+durar(v):""}</option>`).join(""));$("oPer").value=+R[0];
+  }
+  poner("oFiltro",juegoSel?`<button data-quitar aria-label="Quitar el filtro de ${esc(juegoSel)}">${pinta(colorDe(juegoSel))}${esc(juegoSel)} ✕</button>`:"");
+  // Tarjetas
+  const dias=new Set(f.filter(x=>x[4]>=30).map(x=>x[1])).size,t=[["Jugado",tot>=30?durar(tot):"0 min",juegoSel&&totT?pct(tot,totT)+" de todo lo jugado":nomP(modo,ancla)]];
+  if(juegoSel){const p=rank.findIndex(x=>x[0]==juegoSel);t.push(["Puesto",p<0?"—":n(p+1)+".º",p<0?"Sin horas en este periodo":"de "+n(rank.length)+(rank.length==1?" juego":" juegos")])}
+  else t.push(["Más jugado",rank[0]?esc(rank[0][0]):"—",rank[0]?durar(rank[0][1][0])+", "+pct(rank[0][1][0],totT):"Sin horas en este periodo"]);
+  if(modo!="d"){t.push(["Días con juego",n(dias),dias?"Media de "+durar(tot/dias)+" cada uno":"Ninguno"]);const m=mejor(f,"d");t.push(["Día con más horas",m?durar(m[1]):"—",m?mayus(fd(m[0],{weekday:"long",day:"numeric",month:"long",year:"numeric"})):"Sin horas en este periodo"])}
+  if(modo!="t"){const a=rangoP(modo,ancla,-1),v=sumar(de(en(a)));if(modo=="d")t.push(["Día anterior",v>=30?durar(v):"—",""]);else t[0][2]+=`<br>${{s:"Semana",m:"Mes",a:"Año"}[modo]} anterior: ${v>=30?durar(v):a[1]<=prim?"sin registro":"nada"}`}
+  poner("oTot",t.map(([a,b,c])=>`<div class="tar"><h2>${a}</h2><div class="num largo">${b}</div><div class="sec">${c}</div></div>`).join(""));
+  // Gráfica
+  const bs=barrasDe();$("oTit").textContent=(juegoSel?juegoSel+", ":"Horas ")+{d:"por día",m:"por mes",a:"por año"}[cubo]+(modo=="d"?" de esa semana":"");barrasH("gHoras","lHoras",bs,de(horas),colorV);
+  // Clasificación
+  poner("oPodio",rank.slice(0,3).map(([j,v],i)=>`<div class="pod p${i+1}"><div class="largo">${bJ(j)}</div><div class="sec">${durar(v[0])}</div><div class="esc" style="border-color:${colorDe(j)}">${i+1}</div></div>`).join("")||'<p class="porque">Sin horas en este periodo.</p>');
+  $("oTopes").hidden=rank.length<=10;$("oMas").textContent=rank.length>tope?`Se ven ${tope} de ${n(rank.length)} juegos.`:rank.length?n(rank.length)+(rank.length==1?" juego.":" juegos."):"";
+  let vis=rank.slice(0,tope).map((x,i)=>[x,i]);const mio=rank.findIndex(x=>x[0]==juegoSel);if(mio>=tope)vis.push([rank[mio],mio]);
+  poner("oRank",tablaDe(["N.º","Juego","Horas","Del total","Días"],vis.map(([[j,v],i])=>[i+1,(j==juegoSel?"<strong>":"")+bJ(j)+(j==juegoSel?"</strong>":""),durar(v[0])+(v[0]-v[1]>=60?`<div class="sec">delante ${durar(v[1])}</div>`:""),pct(v[0],totT),n(v[2])]),horas.length?"Sin horas en este periodo.":"Todavía no hay horas. Abre un juego y empezarán a contar."));
+  // Detalle: solo las fechas con horas, de la más reciente a la más antigua
+  $("oDetT").hidden=modo=="d";
+  if(modo!="d"){const det=[];
+    for(let i=bs.length-2;i>=0;i--){const x=en([bs[i],bs[i+1]],f),q=porJuego(x);if(!q.length)continue;const s=q.reduce((a,y)=>a+y[1][0],0);
+      det.push(juegoSel?[bF(cubo,bs[i]),durar(s),durar(q[0][1][1])]:[bF(cubo,bs[i]),durar(s),bJ(q[0][0])+`<div class="sec">${durar(q[0][1][0])}</div>`,n(q.length)])}
+    $("oDetH").textContent={d:"Días registrados",m:"Meses registrados",a:"Años registrados"}[cubo];
+    poner("oDetalle",tablaDe([{d:"Día",m:"Mes",a:"Año"}[cubo],"Jugado",...(juegoSel?["Delante"]:["Más jugado","Juegos"])],det,"Sin horas en este periodo."))}
+  // Ficha del juego elegido, con todo su registro
+  $("oFicha").hidden=!juegoSel;
+  if(juegoSel){const x=de(horas),d=x.filter(y=>y[4]>=30),md=mejor(x,"d"),mm=mejor(x,"m"),L={day:"numeric",month:"long",year:"numeric"};$("oFichaH").textContent=juegoSel+", todo el registro";
+    poner("oFichaD",dl([["Total",durar(sumar(x))],["Con la ventana delante",durar(sumar(x,3))],["Días jugados",n(d.length)],["Primera vez",d.length?fd(d[0][0],L):"—"],["Última vez",d.length?fd(d.at(-1)[0],L):"—"],["Mes con más horas",mm?bF("m",mm[0])+" "+durar(mm[1]):"—"],["Día con más horas",md?bF("d",md[0])+" "+durar(md[1]):"—"]]))}
+  buscarJuego();plegables();
+  poner("oDesde","El registro se guarda día a día y no se borra con el tiempo. Cuenta todo el tiempo que el juego está en marcha, también minimizado o de fondo. «Delante» es la parte con su ventana en primer plano. Si tienes dos juegos a la vez, suman los dos. Solo se mide con el programa en marcha"+(horas.length?`; la primera anotación es del ${fd(prim,{day:"numeric",month:"long",year:"numeric"})}.`:"."));
+}
+const llano=t=>t.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+function buscarJuego(){
+  const abierto=$("oBuscar")._ab;$("oRes").hidden=!abierto;if(!abierto)return;
+  const q=llano($("oBuscar").value.trim()),ult=new Map();for(const x of horas)if(x[4]>=30)ult.set(x[2],x[0]);
+  const r=porJuego(horas).filter(([j])=>llano(j).includes(q));$("oResH").textContent=q?`Resultados (${r.length})`:`Todos tus juegos (${r.length})`;
+  poner("oResT",tablaDe(["Juego","Total","Días","Última vez"],r.map(([j,v])=>[bJ(j),durar(v[0]),n(v[2]),fd(ult.get(j)||hoy0(),{day:"numeric",month:"short",year:"numeric"})]),q?"Ningún juego registrado se llama así.":"Todavía no hay juegos."));
+}
+const verP=(m,f)=>{modo=m;const h=hoy0();ancla=f>h?h:f;dibujarHoras()};
+function moverP(k){const[a]=rangoP(modo,ancla,k);verP(modo,a)}
+const abrirB=si=>{$("oBuscar")._ab=si;buscarJuego()};
+$("oModos").innerHTML=Object.entries(MODOS).map(([k,x])=>`<button data-m="${k}">${x}</button>`).join("");
+$("oModos").onclick=e=>{const m=e.target.dataset.m;if(m)verP(m,ancla)};
+$("oAnt").onclick=()=>moverP(-1);$("oSig").onclick=()=>moverP(1);$("oHoy").onclick=()=>verP(modo,hoy0());
+$("oPer").onchange=e=>verP(modo,new Date(+e.target.value));
+$("oDia").onchange=e=>{const[y,m,d]=e.target.value.split("-").map(Number);if(y>1999)verP("d",F(y,m-1,d))};
+$("oTopes").onclick=e=>{const k=+e.target.dataset.k;if(!k)return;tope=k;for(const b of $("oTopes").children)b.setAttribute("aria-pressed",b.dataset.k==k);dibujarHoras()};
+$("oBuscar").onfocus=()=>abrirB(true);$("oBuscar").oninput=()=>abrirB(true);
+$("oBuscar").onkeydown=e=>{if(e.key=="Escape"){e.target.value="";abrirB(false)}else if(e.key=="Enter")$("oResT").querySelector("[data-j]")?.click()};
+$("oCerrar").onclick=()=>{$("oBuscar").value="";abrirB(false)};
+$("s-horas").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.j!=null){juegoSel=b.dataset.j;$("oBuscar").value="";$("oBuscar")._ab=false;dibujarHoras()}
+  else if("quitar"in b.dataset){juegoSel="";dibujarHoras()}
+  else if(b.dataset.ir){const[y,m,d]=b.dataset.f.split("-").map(Number);verP(b.dataset.ir,F(y,m-1,d))}});
+G.gHoras.op.clic=i=>verP(cubo,new Date(G.gHoras.d.t[i]*1000));
 async function cargarResumen(){
   try{const r=await api("/api/historial?rango=1h&claves=cpu,gpu"),s=k=>r.series[k]||{media:[]};
     G.gHoraR.datos(Array.from({length:s("cpu").media.length},(_,j)=>r.inicio+j*r.paso),[["cpu","CPU",C1],["gpu","GPU",C2]].map(([k,x,c])=>({nombre:x,color:c,v:s(k).media,max:s(k).maximo})))}catch(e){console.error(e)}
-  try{await leerHoras();barrasH("gHorasR","lHorasR","d",7,horas);
-    poner("rHoras",`<div class="num">${durar(sumar(entre("d",0)))} <small>hoy</small></div>`)}catch(e){poner("rHoras",ND)}
+  try{await leerHoras();const h=hoy0(),bs=Array.from({length:8},(_,i)=>F(h.getFullYear(),h.getMonth(),h.getDate()-6+i));barrasH("gHorasR","lHorasR",bs,horas,colorJ);
+    poner("rHoras",`<div class="num">${durar(sumar(en(rangoP("d"))))} <small>hoy</small></div>`)}catch(e){poner("rHoras",ND)}
 }
 
 /* ---------- Alarmas ---------- */

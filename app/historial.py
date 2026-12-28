@@ -241,10 +241,12 @@ class Historial:
                     [(*k, *v) for k, v in self.horas.items()])
             self.horas = {}
 
-    def horas_juego(self):
+    def horas_juego(self, desde=""):
+        """Todo el registro, o solo a partir de un dia (AAAA-MM-DD). Esta tabla nunca se limpia."""
         with self.lock:
             self._volcar_horas()
-            return self.db.execute("SELECT dia, nombre, round(jugado), round(abierto) FROM horas_juego ORDER BY dia").fetchall()
+            return self.db.execute("SELECT dia, nombre, round(jugado), round(abierto) FROM horas_juego "
+                                   "WHERE dia>=? ORDER BY dia", (desde,)).fetchall()
 
     # ----- alarmas -----
     def alarmas(self):

@@ -1,4 +1,4 @@
-"""Panel del PC: servidor local. Solo escucha en 127.0.0.1 y solo lee datos."""
+"""PC Local Tracker: servidor local. Solo escucha en 127.0.0.1 y solo lee datos."""
 import asyncio
 import ctypes
 import json
@@ -21,7 +21,7 @@ from velocidad import TestVelocidad
 AQUI = os.path.dirname(os.path.abspath(__file__))
 PUERTO = int(os.environ.get("PANEL_PUERTO", "8765"))
 DATOS = os.environ.get("PANEL_DATOS", os.path.join(os.path.dirname(AQUI), "datos"))
-FONDO = "--fondo" in sys.argv   # lo abre PanelPC.exe: sin ventana, y se cierra al cortarse la entrada estandar
+FONDO = "--fondo" in sys.argv   # lo abre PCLocalTracker.exe: sin ventana, y se cierra al cortarse la entrada estandar
 URL = f"http://127.0.0.1:{PUERTO}"
 HOSTS = {f"127.0.0.1:{PUERTO}", f"localhost:{PUERTO}"}
 ORIGENES = {f"http://{h}" for h in HOSTS}
@@ -36,7 +36,7 @@ notificados = set()
 
 
 def _notificar(e):
-    """Pasa a PanelPC.exe los avisos nuevos para que Windows los muestre aunque no haya navegador."""
+    """Pasa a PCLocalTracker.exe los avisos nuevos para que Windows los muestre aunque no haya navegador."""
     lista = [("aviso", a["id"], a["mensaje"]) for a in e["avisos"] if not a["quitado"]]
     lista += [("aviso", n["id"], n["mensaje"]) for n in e["noticias"]]
     lista += [("alarma", f"{a['id']}-{a['desde']}", a["nombre"]) for a in (e["alarmas"] or {}).get("sonando", [])]

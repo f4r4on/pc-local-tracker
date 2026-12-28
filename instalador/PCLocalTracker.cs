@@ -1,4 +1,4 @@
-// PanelPC.exe
+// PCLocalTracker.exe
 //   sin argumentos: abre el panel en el navegador (y lo pone en marcha si hace falta).
 //   /fondo:         icono junto al reloj; mantiene vivo el panel y muestra sus avisos.
 using System;
@@ -11,7 +11,7 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-static class PanelPC
+static class PCLocalTracker
 {
     [STAThread]
     static int Main(string[] args)
@@ -88,7 +88,7 @@ class Fondo : ApplicationContext
         menu.Opening += (s, e) => { inicio.Checked = Comun.IniciaConWindows(); };
 
         icono.Icon = new Icon(Icon.ExtractAssociatedIcon(Application.ExecutablePath), SystemInformation.SmallIconSize);
-        icono.Text = "Panel del PC: recopilando datos";
+        icono.Text = "PC Local Tracker: recopilando datos";
         icono.ContextMenuStrip = menu;
         icono.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) AbrirNavegador(); };
         icono.BalloonTipClicked += (s, e) => AbrirNavegador();

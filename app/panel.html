@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Panel del PC</title>
+<title>PC Local Tracker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23191919'/%3E%3Cpath d='M2 9h3l2-5 2 8 2-3h3' fill='none' stroke='%23338ced' stroke-width='1.5'/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:dark;--fondo:#0b0b0b;--sup:#191919;--sup2:#242424;--linea:#303030;--tinta:#efefef;--tinta2:#a3a3a3;
@@ -121,7 +121,7 @@ th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--linea)}
 </head>
 <body>
 <header>
-  <div class="cab"><h1>Panel del PC</h1><span class="sec" id="equipo"></span><span id="conexion" class="est sec" role="status">Conectando…</span></div>
+  <div class="cab"><h1>PC Local Tracker</h1><span class="sec" id="equipo"></span><span id="conexion" class="est sec" role="status">Conectando…</span></div>
   <nav aria-label="Secciones">
     <a href="#resumen">Resumen</a><a href="#rendimiento">Rendimiento</a><a href="#discos">Discos</a>
     <a href="#internet">Internet</a>
@@ -701,7 +701,7 @@ function alarmasSonando(){
   const s=D.alarmas?.sonando||[],p=(D.alarmas?.lista||[]).filter(cuando).length;
   poner("sonando",s.map(a=>`<div class="suena"><strong>${esc(a.nombre)}</strong><span>${a.tipo=="cuenta"?"Cuenta atrás terminada":"Alarma"}, ${hora(a.desde)}</span>${bA(a,"posponer","Posponer 5 min")}${bA(a,"parar","Parar")}</div>`).join(""));
   poner("navAlarmas","Alarmas"+(p?` (${p})`:""));
-  const t=s.length?"Alarma: "+s[0].nombre:"Panel del PC";if(document.title!=t)document.title=t;
+  const t=s.length?"Alarma: "+s[0].nombre:"PC Local Tracker";if(document.title!=t)document.title=t;
   for(const a of s){const k=a.id+"-"+a.desde;if(!oidas.has(k)){oidas.add(k);if(!D.sistema.fondo&&window.Notification?.permission=="granted"&&Date.now()/1000-a.desde<60)try{new Notification(a.nombre,{body:a.tipo=="cuenta"?"Cuenta atrás terminada":"Alarma",tag:"alarma"+k})}catch{}}}
 }
 
@@ -770,7 +770,7 @@ function avisosActivos(){
   poner("noticias",D.noticias.map(a=>`<div class="aviso"><span>${esc(a.mensaje)}</span>${btn(a)}</div>`).join(""));
   poner("navAvisos","Avisos"+(D.avisos.length?` (${D.avisos.length})`:""));
   for(const a of[...D.avisos,...D.noticias])if(!vistos.has(a.id)){vistos.add(a.id);
-    if(!a.quitado&&!D.sistema.fondo&&window.Notification?.permission=="granted"&&Date.now()/1000-a.inicio<60)try{new Notification("Panel del PC",{body:a.mensaje,tag:"aviso"+a.id})}catch{}}
+    if(!a.quitado&&!D.sistema.fondo&&window.Notification?.permission=="granted"&&Date.now()/1000-a.inicio<60)try{new Notification("PC Local Tracker",{body:a.mensaje,tag:"aviso"+a.id})}catch{}}
 }
 
 /* ---------- Navegación y conexión ---------- */

@@ -1,4 +1,4 @@
-// Partes comunes a PanelPC.exe y al instalador.
+// Partes comunes a PCLocalTracker.exe y al instalador.
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -10,9 +10,9 @@ using System.Threading;
 
 static class Comun
 {
-    public const string Nombre = "Panel del PC";
-    public const string Version = "1.0.2";
-    public const string Tarea = "Panel del PC";
+    public const string Nombre = "PC Local Tracker";
+    public const string Version = "1.1.0";
+    public const string Tarea = "PC Local Tracker";
     public const string Url = "http://127.0.0.1:8765";
     public const string EventoSalir = @"Local\PanelPC.Salir";
     public const string Unico = @"Local\PanelPC.Unico";
@@ -54,7 +54,7 @@ static class Comun
         string sid = WindowsIdentity.GetCurrent().User.Value;
         string xml = @"<?xml version=""1.0"" encoding=""UTF-16""?>
 <Task version=""1.2"" xmlns=""http://schemas.microsoft.com/windows/2004/02/mit/task"">
-  <RegistrationInfo><Description>Recopila los datos del Panel del PC en segundo plano.</Description></RegistrationInfo>
+  <RegistrationInfo><Description>Recopila los datos de PC Local Tracker en segundo plano.</Description></RegistrationInfo>
   <Triggers>" + (alIniciar ? "<LogonTrigger><Enabled>true</Enabled><UserId>" + sid + "</UserId><Delay>PT10S</Delay></LogonTrigger>" : "") + @"</Triggers>
   <Principals><Principal id=""Author""><UserId>" + sid + @"</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>
   <Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><AllowStartOnDemand>true</AllowStartOnDemand><Enabled>true</Enabled><ExecutionTimeLimit>PT0S</ExecutionTimeLimit><Priority>7</Priority></Settings>

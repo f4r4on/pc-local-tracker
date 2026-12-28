@@ -1,12 +1,12 @@
 @echo off
 setlocal
 chcp 65001 >nul
-title Panel del PC
+title PC Local Tracker
 cd /d "%~dp0"
 
 rem Si el programa ya esta instalado, se usa ese para no repartir el historial en dos sitios.
-if not exist "%ProgramFiles%\Panel del PC\PanelPC.exe" goto preparar
-start "" "%ProgramFiles%\Panel del PC\PanelPC.exe"
+if not exist "%ProgramFiles%\PC Local Tracker\PCLocalTracker.exe" goto preparar
+start "" "%ProgramFiles%\PC Local Tracker\PCLocalTracker.exe"
 exit /b 0
 
 :preparar

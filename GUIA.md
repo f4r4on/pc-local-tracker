@@ -1,13 +1,13 @@
-# Panel del PC: guía rápida
+# PC Local Tracker: guía rápida
 
 ## Instalarlo
-1. Haz doble clic en **Instalar Panel del PC.exe** y acepta el permiso de Windows.
+1. Haz doble clic en **Instalar PC Local Tracker.exe** y acepta el permiso de Windows.
 2. Deja marcado «Iniciar con Windows» y pulsa **Instalar**. No necesita internet.
 
 Desde ese momento recopila datos en segundo plano, aunque no tengas la página abierta. Si había un historial en la carpeta `datos`, junto al instalador, se copia al programa la primera vez.
 
 ## Usarlo
-- **Ver el panel:** haz clic en el icono junto al reloj (quizá dentro de la flecha ^), o abre «Panel del PC» desde el menú Inicio o el escritorio. Se abre en `http://127.0.0.1:8765`. Puedes cerrar la página cuando quieras.
+- **Ver el panel:** haz clic en el icono junto al reloj (quizá dentro de la flecha ^), o abre «PC Local Tracker» desde el menú Inicio o el escritorio. Se abre en `http://127.0.0.1:8765`. Puedes cerrar la página cuando quieras.
 - **Opciones:** clic derecho en el icono. Ahí puedes activar o quitar «Iniciar con Windows» y salir. Si sales, deja de recopilar datos hasta que lo abras o vuelvas a entrar en Windows.
 - **Si se cierra por un error,** se vuelve a abrir solo.
 - **Segundo monitor:** arrastra allí la ventana del navegador y pulsa F11.
@@ -27,11 +27,11 @@ La CPU y la placa necesitan además **PawnIO**, un controlador de bajo nivel. Ya
 - **"No disponible":** el sensor no se puede leer; el motivo aparece al lado. Nunca se muestran datos inventados.
 
 ## Si algo falla
-- **"Panel cerrado" en la página:** abre «Panel del PC» desde el menú Inicio.
-- **No arranca:** el motivo está en `C:\ProgramData\Panel del PC`, en `panel.log` y `programa.log`.
-- **Copia del historial:** está en `C:\ProgramData\Panel del PC\historial.db`. Sal del programa antes de copiarlo.
+- **"Panel cerrado" en la página:** abre «PC Local Tracker» desde el menú Inicio.
+- **No arranca:** el motivo está en `C:\ProgramData\PC Local Tracker`, en `panel.log` y `programa.log`.
+- **Copia del historial:** está en `C:\ProgramData\PC Local Tracker\historial.db`. Sal del programa antes de copiarlo.
 - **Actualizar:** ejecuta el instalador nuevo encima. El historial se conserva.
-- **Desinstalar:** Configuración > Aplicaciones > Panel del PC. Te deja elegir si borras también el historial.
+- **Desinstalar:** Configuración > Aplicaciones > PC Local Tracker. Te deja elegir si borras también el historial.
 
 ## Juegos
 - El panel reconoce los juegos de Steam y los que Windows tiene registrados como juego. Si falta alguno, márcalo en la pestaña Juegos.

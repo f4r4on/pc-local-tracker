@@ -1,4 +1,4 @@
-# Panel del PC
+# PC Local Tracker
 
 Programa para Windows que vigila el PC en tiempo real: procesador, gráfica, memoria, discos, internet, dispositivos, juegos (FPS y horas), descargas y procesos. Recopila los datos en segundo plano y se ve en el navegador, solo desde el propio PC (`127.0.0.1`). Solo lee datos: no cierra programas ni cambia ajustes.
 
@@ -13,7 +13,7 @@ Hace falta Python 3.10 o posterior, de [python.org](https://www.python.org/downl
    ```powershell
    powershell -ExecutionPolicy Bypass -File instalador\construir.ps1
    ```
-3. Abre `Instalar Panel del PC.exe`, que aparecerá en esta carpeta.
+3. Abre `Instalar PC Local Tracker.exe`, que aparecerá en esta carpeta.
 
 ## Qué hay en cada carpeta
 | Carpeta | Contenido |

@@ -1,4 +1,4 @@
-﻿# Crea "Instalar Panel del PC.exe". No descarga nada: usa el Python de .venv y el compilador de Windows.
+﻿# Crea "Instalar PC Local Tracker.exe". No descarga nada: usa el Python de .venv y el compilador de Windows.
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path $PSScriptRoot
 $tmp  = Join-Path $env:TEMP ('panelpc_' + [guid]::NewGuid().ToString('N'))
@@ -47,13 +47,13 @@ try {
 
     New-Icono "$tmp\panel.ico"
     $s = $PSScriptRoot
-    Invoke-Csc "/win32manifest:$s\normal.manifest" /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$prog\PanelPC.exe" "$s\Comun.cs" "$s\PanelPC.cs"
+    Invoke-Csc "/win32manifest:$s\normal.manifest" /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$prog\PCLocalTracker.exe" "$s\Comun.cs" "$s\PCLocalTracker.cs"
     $refs = '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll'
     Invoke-Csc "/win32manifest:$s\admin.manifest" @refs "/out:$prog\Desinstalar.exe" "$s\Comun.cs" "$s\Instalador.cs"
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::CreateFromDirectory($prog, "$tmp\programa.zip")
-    Invoke-Csc "/win32manifest:$s\admin.manifest" @refs "/resource:$tmp\programa.zip,programa.zip" "/out:$raiz\Instalar Panel del PC.exe" "$s\Comun.cs" "$s\Instalador.cs"
-    Write-Host ('Listo: {0} ({1:N0} MB)' -f "$raiz\Instalar Panel del PC.exe", ((Get-Item "$raiz\Instalar Panel del PC.exe").Length / 1MB))
+    Invoke-Csc "/win32manifest:$s\admin.manifest" @refs "/resource:$tmp\programa.zip,programa.zip" "/out:$raiz\Instalar PC Local Tracker.exe" "$s\Comun.cs" "$s\Instalador.cs"
+    Write-Host ('Listo: {0} ({1:N0} MB)' -f "$raiz\Instalar PC Local Tracker.exe", ((Get-Item "$raiz\Instalar PC Local Tracker.exe").Length / 1MB))
     if ($args -contains '-conservar') { Write-Host $tmp }
 } finally {
     if ($args -notcontains '-conservar') { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }

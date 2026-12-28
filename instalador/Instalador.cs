@@ -14,11 +14,16 @@ using Microsoft.Win32;
 
 static class Instalador
 {
-    const string Clave = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PanelDelPC";
+    const string Clave = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PCLocalTracker";
     static readonly string Destino = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Comun.Nombre);
-    static readonly string Exe = Path.Combine(Destino, "PanelPC.exe");
+    static readonly string Exe = Path.Combine(Destino, "PCLocalTracker.exe");
     static readonly string MenuInicio = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), Comun.Nombre + ".lnk");
     static readonly string Escritorio = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), Comun.Nombre + ".lnk");
+
+    // Versiones 1.0.x, cuando el programa se llamaba "Panel del PC".
+    const string NombreAntiguo = "Panel del PC";
+    static readonly string DestinoAntiguo = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), NombreAntiguo);
+    static readonly string DatosAntiguos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), NombreAntiguo);
 
     [STAThread]
     static int Main(string[] args)
@@ -29,7 +34,7 @@ static class Instalador
         if (args.Contains("/silencioso"))
         {
             // Sin preguntas; el resultado queda en la carpeta de datos (o en %TEMP% al desinstalar).
-            string registro = instalar ? Path.Combine(Comun.Datos, "instalacion.log") : Path.Combine(Path.GetTempPath(), "PanelPC-desinstalar.log");
+            string registro = instalar ? Path.Combine(Comun.Datos, "instalacion.log") : Path.Combine(Path.GetTempPath(), "PCLocalTracker-desinstalar.log");
             string r; int codigo = 0;
             try { if (instalar) Instalar(true, true); else Desinstalar(false); r = "OK"; }
             catch (Exception e) { r = "ERROR: " + e.Message; codigo = 1; }
@@ -42,7 +47,8 @@ static class Instalador
 
     static string HistorialAnterior()
     {
-        string f = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"datos\historial.db");
+        string f = Path.Combine(DatosAntiguos, "historial.db");
+        if (!File.Exists(f)) f = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"datos\historial.db");
         return File.Exists(f) && !File.Exists(Path.Combine(Comun.Datos, "historial.db")) ? f : null;
     }
 
@@ -86,8 +92,9 @@ static class Instalador
             k.SetValue("NoModify", 1, RegistryValueKind.DWord);
             k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
         }
+        QuitarVersionAntigua();
         if (!Comun.LanzarTarea() || !Comun.EsperarRespuesta(60))
-            throw new Exception("Se ha instalado, pero el panel no responde. Mira el motivo en " + Path.Combine(Comun.Datos, "panel.log"));
+            throw new Exception("Se ha instalado, pero no responde. Mira el motivo en " + Path.Combine(Comun.Datos, "panel.log"));
         return importado ? "Se ha conservado tu historial anterior." : "";
     }
 
@@ -108,12 +115,24 @@ static class Instalador
         return borrarDatos ? "" : "Tu historial sigue guardado en " + Comun.Datos;
     }
 
+    // El historial antiguo ya se ha copiado; se borra el programa y se deja esa carpeta como copia.
+    static void QuitarVersionAntigua()
+    {
+        if (!Directory.Exists(DestinoAntiguo)) return;
+        string s;
+        Comun.Ejecutar("schtasks.exe", "/delete /f /tn \"" + NombreAntiguo + "\"", out s);
+        foreach (var d in new[] { Environment.SpecialFolder.CommonPrograms, Environment.SpecialFolder.CommonDesktopDirectory })
+            File.Delete(Path.Combine(Environment.GetFolderPath(d), NombreAntiguo + ".lnk"));
+        Registry.LocalMachine.DeleteSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PanelDelPC", false);
+        Directory.Delete(DestinoAntiguo, true);
+    }
+
     static Process[] DelPrograma()
     {
         int yo = Process.GetCurrentProcess().Id;
         return Process.GetProcesses().Where(p =>
         {
-            try { return p.Id != yo && p.MainModule.FileName.StartsWith(Destino + "\\", StringComparison.OrdinalIgnoreCase); }
+            try { return p.Id != yo && new[] { Destino, DestinoAntiguo }.Any(d => p.MainModule.FileName.StartsWith(d + "\\", StringComparison.OrdinalIgnoreCase)); }
             catch { return false; }
         }).ToArray();
     }
@@ -134,7 +153,7 @@ static class Instalador
             string r = Path.Combine(Destino, d);
             if (Directory.Exists(r)) Directory.Delete(r, true);
         }
-        foreach (var f in new[] { "PanelPC.exe", "GUIA.md", "Desinstalar.exe" })
+        foreach (var f in new[] { "PCLocalTracker.exe", "GUIA.md", "Desinstalar.exe" })
         {
             string r = Path.Combine(Destino, f);
             if (File.Exists(r) && !string.Equals(r, Application.ExecutablePath, StringComparison.OrdinalIgnoreCase)) File.Delete(r);
@@ -147,7 +166,7 @@ static class Instalador
         object sh = Activator.CreateInstance(t);
         object l = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, sh, new object[] { ruta });
         Action<string, string> pon = (k, v) => l.GetType().InvokeMember(k, BindingFlags.SetProperty, null, l, new object[] { v });
-        pon("TargetPath", Exe); pon("WorkingDirectory", Destino); pon("Description", "Abre el Panel del PC en el navegador");
+        pon("TargetPath", Exe); pon("WorkingDirectory", Destino); pon("Description", "Abre PC Local Tracker en el navegador");
         l.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, l, null);
     }
 

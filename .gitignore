@@ -1,0 +1,8 @@
+# Datos personales: nunca se suben
+datos/
+# Se descargan o se crean con iniciar.bat e instalador/construir.ps1
+.venv/
+lhm/
+presentmon/
+__pycache__/
+*.exe

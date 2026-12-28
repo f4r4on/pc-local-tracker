@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel del PC</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23191919'/%3E%3Cpath d='M2 9h3l2-5 2 8 2-3h3' fill='none' stroke='%23338ced' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--fondo:#0b0b0b;--sup:#191919;--sup2:#242424;--linea:#303030;--tinta:#efefef;--tinta2:#a3a3a3;
+--c1:#338ced;--c2:#e24d8b;--bien:#53c556;--ojo:#f2a600;--mal:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--fondo);border-bottom:1px solid var(--linea);padding:10px 20px 0}
+.cab{display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:17px;font-weight:600;margin:0}
+h2{font-size:15px;font-weight:600;margin:0}
+h3{font-size:14px;font-weight:600;margin:0}
+.sec{color:var(--tinta2);font-size:13px}
+#conexion{margin-left:auto}
+nav{display:flex;gap:0 2px;flex-wrap:wrap;margin-top:6px}
+nav a{color:var(--tinta2);text-decoration:none;font-size:14px;padding:8px 8px;border-bottom:2px solid transparent;white-space:nowrap}
+nav a:hover{color:var(--tinta)}
+nav a[aria-current=page]{color:var(--tinta);border-color:var(--tinta)}
+main{padding:16px 20px 40px;max-width:1800px;margin:0 auto}
+section[hidden]{display:none}
+body.viejo main{opacity:.4}
+.rej{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.rej.ancha{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+section>*+.rej,section>*+.tar{margin-top:14px}
+#jAhora+*+.rej{margin-top:14px}
+#s-historial>.rej{margin-top:0}
+.tar{position:relative;background:var(--sup);border:1px solid #232323;border-radius:14px;padding:16px;min-width:0}
+.tar:not(.sinpl)>.fila:first-child,.tar:not(.sinpl)>h2:first-child{padding-right:34px}
+.pl{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;background:none;border-color:transparent;color:var(--tinta2);display:grid;place-items:center}
+.pl:hover{color:var(--tinta)}
+.pl svg{width:14px;height:14px}
+.plegada{align-self:start;order:1;padding-block:12px}
+.plegada>.pl{top:6px}.plegada>.pl svg{transform:rotate(180deg)}
+.plegada>:not(:first-child):not(.pl){display:none}
+.anillo,#rRed{margin:12px 0 14px}
+.anillo{display:flex;align-items:center;gap:16px}
+.anillo svg{width:104px;height:104px;flex:none}
+.anillo circle{fill:none;stroke:var(--linea);stroke-width:9}
+.anillo .v{stroke-linecap:round}
+.anillo text{fill:var(--tinta);font-size:25px;font-weight:600;text-anchor:middle;font-variant-numeric:tabular-nums}
+.anillo dl{margin:0;flex:1;grid-template-columns:1fr;gap:0;min-width:0}
+.anillo dt{font-size:13px}.anillo dd{text-align:left;margin-bottom:5px}
+.res{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.res>.tar{display:flex;flex-direction:column}
+.abajo{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+section>*+.abajo{margin-top:14px}
+@media(min-width:640px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}.abajo{grid-template-columns:repeat(6,minmax(0,1fr))}.abajo>*{grid-column:span 3}}
+@media(min-width:1000px){.abajo>:nth-child(-n+3){grid-column:span 2}}
+@media(min-width:1300px){.res{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.res .graf.mini{height:64px;margin:auto -15px -15px;border-radius:0 0 13px 13px;overflow:hidden}
+.puesto{margin-top:11px}.puesto .barra{height:5px;margin-top:4px}
+#sonando{display:grid;gap:8px}#sonando:not(:empty){margin-bottom:14px}
+.suena{background:var(--c1);color:#0b0b0b;border-radius:14px;padding:14px 18px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+.suena strong{font-size:20px;flex:1 1 200px;overflow-wrap:anywhere}
+.suena button{background:#0b0b0b;border-color:#0b0b0b}
+.form{display:flex;gap:10px 12px;flex-wrap:wrap;align-items:end;margin-top:12px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--tinta2)}
+.form label.dia{display:block;position:relative}
+.dia input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.dia span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid #474747;color:var(--tinta)}
+.dia input:checked+span{background:var(--tinta);color:#0b0b0b}
+.dia input:focus-visible+span{outline:2px solid var(--c1);outline-offset:2px}
+.botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fila{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.num{font-size:34px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:4px}
+.num small{font-size:16px;font-weight:400;color:var(--tinta2)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dos .num{font-size:26px}
+dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+dt{color:var(--tinta2)}
+dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.nd{color:var(--tinta2);font-style:italic;font-size:14px}
+.porque{color:var(--tinta2);font-size:13px;margin:10px 0 0}
+.est{white-space:nowrap}
+.est::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px}
+.bien{color:var(--bien)}.ojo{color:var(--ojo)}.mal{color:var(--mal)}
+.barra{height:8px;border-radius:4px;background:var(--linea);overflow:hidden;margin-top:6px}
+.barra i{display:block;height:100%;background:var(--c1);border-radius:0 4px 4px 0}
+.barra i.ojo{background:var(--ojo)}.barra i.mal{background:var(--mal)}
+.nucleos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:12px;font-variant-numeric:tabular-nums}
+.ley{display:flex;gap:14px;font-size:13px;color:var(--tinta2);flex-wrap:wrap}
+.ley i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.ley .pinta,.pinta{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
+.ley.juegos{margin-top:8px;gap:6px 14px}.ley.juegos span{cursor:default;overflow-wrap:anywhere}
+.graf{position:relative;height:170px;margin-top:10px}
+.graf.mini{height:54px}
+.graf canvas{position:absolute;inset:0;width:100%;height:100%}
+#pista{position:fixed;z-index:9;pointer-events:none;background:var(--sup2);border:1px solid #474747;border-radius:6px;padding:7px 10px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#avisosActivos{display:grid;gap:8px;margin-bottom:14px}
+#avisosActivos:empty{display:none}
+#noticias .aviso{border-color:var(--linea);margin-bottom:14px}
+.aviso{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.aviso button{padding:4px 12px;flex:none}
+#avisosActivos>button{justify-self:end}
+td.r,th.r{text-align:right}
+.graf[hidden]{display:none}
+.largo{overflow-wrap:anywhere}
+table button{padding:3px 10px}
+.aviso{background:var(--sup);border:1px solid var(--mal);border-radius:8px;padding:9px 14px}
+button,select,input[type=number],input[type=text],input[type=time]{font:inherit;color:var(--tinta);background:var(--sup2);border:1px solid #474747;border-radius:6px;padding:7px 14px}
+button{cursor:pointer}button:hover{background:#303030}button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{background:var(--tinta);color:#0b0b0b;border-color:var(--tinta)}
+:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+input[type=number]{width:84px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--c1);vertical-align:middle}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.tabla{overflow:auto;max-height:420px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th{color:var(--tinta2);font-weight:400;text-align:left;position:sticky;top:0;background:var(--sup)}
+th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--linea)}
+.ajuste{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--linea);flex-wrap:wrap}
+.ajuste label:first-child{flex:1 1 240px}
+.unidad{margin-top:12px}
+@media(max-width:600px){nav{gap:0}header{padding:10px 12px 0}main{padding:12px 12px 32px}.num{font-size:29px}#conexion{margin-left:0}nav{flex-wrap:wrap;gap:0}nav a{padding:6px 9px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="cab"><h1>Panel del PC</h1><span class="sec" id="equipo"></span><span id="conexion" class="est sec" role="status">Conectando…</span></div>
+  <nav aria-label="Secciones">
+    <a href="#resumen">Resumen</a><a href="#rendimiento">Rendimiento</a><a href="#discos">Discos</a>
+    <a href="#internet">Internet</a>
+    <a href="#dispositivos">Dispositivos</a><a href="#juegos">Juegos</a><a href="#horas">Horas de juego</a><a href="#descargas">Descargas</a><a href="#procesos">Procesos</a><a href="#historial">Historial</a><a href="#alarmas" id="navAlarmas">Alarmas</a><a href="#avisos" id="navAvisos">Avisos</a>
+  </nav>
+</header>
+<main>
+  <div id="sonando" role="alert"></div>
+  <div id="avisosActivos" role="alert"></div>
+  <div id="noticias" role="status"></div>
+
+  <section id="s-resumen">
+    <div class="res">
+      <div class="tar"><h2>Procesador</h2><div class="anillo" id="rCpu"></div><div class="graf mini" id="gCpu"></div></div>
+      <div class="tar"><h2>Tarjeta gráfica</h2><div class="anillo" id="rGpu"></div><div class="graf mini" id="gGpu"></div></div>
+      <div class="tar"><h2>Memoria RAM</h2><div class="anillo" id="rRam"></div><div class="graf mini" id="gRam"></div></div>
+      <div class="tar"><div class="fila"><h2>Red</h2><span id="rRedEst"></span></div><div id="rRed"></div><div class="graf mini" id="gRed"></div></div>
+    </div>
+    <div class="rej ancha">
+      <div class="tar"><div class="fila"><h2>Uso en la última hora (%)</h2><div class="ley" id="lHoraR"></div></div><div class="graf" id="gHoraR"></div></div>
+      <div class="tar"><div class="fila"><h2>Temperatura, últimos 2 minutos (°C)</h2><div class="ley" id="lTmpR"></div></div><div class="graf" id="gTmpR"></div></div>
+    </div>
+    <div class="abajo">
+      <div class="tar"><h2>Temperaturas ahora</h2><div id="rTemp"></div></div>
+      <div class="tar"><h2>Espacio en disco</h2><div id="rEsp"></div></div>
+      <div class="tar"><h2>Programas que más procesador usan</h2><div id="rProc"></div></div>
+      <div class="tar"><div class="fila"><h2>Juego, últimos 7 días</h2></div><div id="rHoras"></div><div class="graf" id="gHorasR"></div><div class="ley juegos" id="lHorasR"></div></div>
+      <div class="tar"><h2>Próximas alarmas</h2><div id="rAlarmas"></div></div>
+    </div>
+  </section>
+
+  <section id="s-rendimiento" hidden>
+    <div class="rej ancha">
+      <div class="tar"><div class="fila"><h2>Uso, últimos 2 minutos</h2><div class="ley" id="lUso"></div></div><div class="graf" id="gUso"></div></div>
+      <div class="tar"><div class="fila"><h2>Temperatura, últimos 2 minutos</h2><div class="ley" id="lTmp"></div></div><div class="graf" id="gTmp"></div></div>
+    </div>
+    <div class="rej ancha">
+      <div class="tar"><h2>Procesador</h2><div id="pCpu"></div></div>
+      <div class="tar"><h2>Tarjeta gráfica</h2><div id="pGpu"></div></div>
+    </div>
+    <div class="tar"><h2>Uso por núcleo lógico</h2><div class="nucleos" id="pNuc"></div></div>
+    <div class="tar"><h2>Ventiladores y sensores de la placa base</h2><div id="pPlaca"></div></div>
+  </section>
+
+  <section id="s-discos" hidden><div class="rej ancha" id="dLista"></div></section>
+
+  <section id="s-internet" hidden>
+    <div class="rej">
+      <div class="tar"><div class="fila"><h2>Tráfico ahora</h2><div class="ley" id="lRed"></div></div><div id="iAhora"></div><div class="graf" id="gRed2"></div></div>
+      <div class="tar"><h2>Calidad de la conexión</h2><div id="iPing"></div></div>
+      <div class="tar"><h2>Test de velocidad</h2><div id="iTest"></div>
+        <button id="bTest" style="margin-top:12px">Iniciar test</button>
+        <p class="porque">Usa los servidores de Cloudflare durante unos 16 segundos. Con una línea de 1 Gbps puede gastar alrededor de 1 GB por sentido. No lo lances mientras juegas.</p>
+        <div id="iTests"></div></div>
+    </div>
+    <div class="tar"><div class="fila"><h2>Consumo de datos</h2><div class="ley" id="lCon"></div></div><div class="rej" id="iCons" style="margin-top:10px"></div><p class="porque" id="iDesde"></p></div>
+    <div class="rej ancha">
+      <div class="tar"><h2>Por hora, últimas 24 h</h2><div class="graf" id="gHora"></div></div>
+      <div class="tar"><h2>Por día, últimos 30 días</h2><div class="graf" id="gDia"></div></div>
+    </div>
+  </section>
+
+  <section id="s-dispositivos" hidden>
+    <div class="rej" id="vLista"></div>
+    <div class="tar"><h2>Historial de cambios</h2><div class="tabla" id="vCambios"></div></div>
+    <div class="tar"><div class="fila"><h2>Equipos en mi red local</h2><button id="bLan">Buscar equipos</button></div><div id="vLan"></div></div>
+  </section>
+
+  <section id="s-juegos" hidden>
+    <div class="rej ancha" id="jAhora"></div><p class="porque" id="jNota"></p>
+    <div class="filtros" id="jElegir" style="margin:14px 0 0" hidden></div>
+    <div class="rej ancha" id="jGraf">
+      <div class="tar"><h2>FPS, últimos 2 minutos</h2><div class="graf" id="gFps"></div></div>
+      <div class="tar"><div class="fila"><h2>Tiempo por fotograma (ms)</h2><div class="ley" id="lMs"></div></div><div class="graf" id="gMs"></div></div>
+    </div>
+    <div class="tar"><h2>Partidas guardadas</h2><div class="tabla" id="jPartidas"></div></div>
+    <div class="tar"><h2>¿No detecta un juego?</h2><p class="porque">Ábrelo, elígelo en la lista y márcalo como juego.</p>
+      <div class="filtros" style="margin:12px 0 0"><label>Programa <select id="jSel"></select></label><button id="jMarcar">Marcar como juego</button></div><div id="jExtra"></div></div>
+  </section>
+
+  <section id="s-horas" hidden>
+    <div class="rej" id="oTot"></div>
+    <div class="filtros" style="margin:14px 0"><span id="oModos" class="filtros" style="margin:0"></span><label>Juego <select id="oJuego"></select></label></div>
+    <div class="tar"><h2 id="oTit">Horas jugadas</h2><div class="graf" id="gHoras" style="height:220px"></div><div class="ley juegos" id="lHoras"></div></div>
+    <div class="rej ancha">
+      <div class="tar"><h2>Por juego</h2><div class="tabla" id="oPorJuego"></div></div>
+      <div class="tar"><h2>Detalle por fechas</h2><div class="tabla" id="oDetalle"></div></div>
+    </div>
+    <p class="porque" id="oDesde"></p>
+  </section>
+
+  <section id="s-alarmas" hidden>
+    <div class="rej ancha">
+      <div class="tar"><h2>Nueva cuenta atrás</h2>
+        <div class="botones" id="kRapidas"></div>
+        <form class="form" id="kCuenta"><label>Horas<input type="number" id="kH" min="0" max="99" value="0"></label><label>Minutos<input type="number" id="kM" min="0" max="59" value="25"></label><label>Segundos<input type="number" id="kS" min="0" max="59" value="0"></label>
+          <label>Nombre (opcional)<input type="text" id="kN" maxlength="60"></label><button>Empezar</button></form><p class="porque" id="kMsg" role="status"></p></div>
+      <div class="tar"><h2>Nueva alarma</h2>
+        <form class="form" id="kAlarma"><label>Hora<input type="time" id="kT" required></label><label>Nombre (opcional)<input type="text" id="kAN" maxlength="60"></label>
+          <div style="flex-basis:100%"><div class="sec" style="margin-bottom:6px">Repetir (sin marcar ninguno, suena una sola vez)</div><div class="botones" style="margin:0" id="kDias"></div></div><button>Crear alarma</button></form><p class="porque" id="kAMsg" role="status"></p></div>
+    </div>
+    <div class="rej ancha">
+      <div class="tar"><h2>Cuentas atrás</h2><div id="kLCuenta"></div></div>
+      <div class="tar"><h2>Alarmas</h2><div id="kLAlarma"></div></div>
+    </div>
+    <div class="tar"><h2>Sonido</h2><p class="porque">Suena desde el propio panel, aunque el navegador esté cerrado o estés en un juego. El panel tiene que estar en marcha (icono junto al reloj) y el PC encendido, sin suspender. Usa el volumen de Windows y calla solo a los 3 minutos.</p><button id="kProbar" style="margin-top:12px">Probar sonido</button><p class="porque" id="kErr"></p></div>
+  </section>
+
+  <section id="s-descargas" hidden>
+    <div id="wAvisos"></div><div class="rej ancha" id="wLista"></div>
+    <div class="tar"><h2>Descargas anteriores</h2><div class="tabla" id="wHist"></div></div>
+  </section>
+
+  <section id="s-procesos" hidden>
+    <div class="rej ancha"><div class="tar"><h2>Más procesador</h2><div class="tabla" id="oCpu"></div></div><div class="tar"><h2>Más memoria</h2><div class="tabla" id="oRam"></div></div><div class="tar"><h2>Más disco</h2><div class="tabla" id="oDisco"></div></div></div>
+    <p class="porque" id="oNota"></p>
+  </section>
+
+  <section id="s-historial" hidden>
+    <div class="filtros"><span id="hRangos" class="filtros" style="margin:0"></span>
+      <label>Disco <select id="hDisco"></select></label><button id="hTabla" aria-pressed="false">Ver como tabla</button></div>
+    <p class="porque" style="margin:0 0 14px">Media de cada intervalo; al pasar el ratón verás también el máximo. Los huecos son momentos con el panel cerrado o sin lectura del sensor.</p>
+    <div class="rej ancha" id="hGraf"></div>
+  </section>
+
+  <section id="s-avisos" hidden>
+    <div class="rej ancha">
+      <div class="tar"><h2>Cuándo avisar</h2><form id="aForm"></form></div>
+      <div class="tar"><h2>Notificaciones de Windows</h2><p class="porque" id="aNotTxt"></p><button id="aNot" style="margin-top:12px">Activar notificaciones</button></div>
+    </div>
+    <div class="tar"><h2>Registro de avisos</h2><p class="porque">Aquí quedan guardados todos, también los que quitas de la parte de arriba.</p><div class="tabla" id="aLista"></div></div>
+  </section>
+</main>
+<div id="pista" hidden></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const C1="#338ced",C2="#e24d8b";
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmts={};
+const n=(v,d=0)=>(fmts[d]??=new Intl.NumberFormat("es-ES",{maximumFractionDigits:d,minimumFractionDigits:d})).format(v);
+const ND='<span class="nd">No disponible</span>';
+const con=(v,u,d=0)=>v==null?ND:n(v,d)+" "+u;
+const bytes=b=>b==null?"—":b>=1e12?n(b/1e12,2)+" TB":b>=1e9?n(b/1e9,1)+" GB":b>=1e6?n(b/1e6,0)+" MB":n(b/1e3,0)+" kB";
+const gib=b=>n(b/2**30,1);
+const red=v=>v==null?ND:v>=100?n(v)+" <small>Mbps</small>":n(v,v<1?2:1)+" <small>Mbps</small>";
+const hora=ts=>new Date(ts*1000).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+const fecha=ts=>new Date(ts*1000).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const poner=(id,html)=>{const e=typeof id=="string"?$(id):id;if(e._h!==html){e._h=html;e.innerHTML=html}};
+/* Tarjetas que cambian cada segundo: se conserva cada una y solo se cambia lo de dentro */
+function tarjetas(id,items,vacio=""){
+  const e=$(id);
+  if(!items.length){e._t=null;poner(e,vacio);return}
+  if(!e._t){e.innerHTML="";e._h=null;e._t=new Map()}
+  items.forEach((x,i)=>{
+    let t=e._t.get(x.k);
+    if(!t){t=document.createElement("div");t.className="tar";t.dataset.k=x.k;t.innerHTML='<div class="fila"></div><div></div>';e._t.set(x.k,t)}
+    poner(t.children[0],x.cab);poner(t.children[1],x.html);
+    if(e.children[i]!==t)e.insertBefore(t,e.children[i]||null)});
+  for(const[k,t]of e._t)if(!items.some(x=>x.k===k)){t.remove();e._t.delete(k)}
+}
+/* Minimizar tarjetas: se recuerda en este navegador */
+let plegadas;try{plegadas=new Set(JSON.parse(localStorage.getItem("plegadas"))||[])}catch{plegadas=new Set()}
+const FLECHA='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 9.5l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function plegar(t,si){t.classList.toggle("plegada",si);const b=t._pl;b.setAttribute("aria-expanded",!si);b.title=si?"Abrir":"Minimizar";b.setAttribute("aria-label",b.title+" "+t._n)}
+function plegables(){
+  for(const t of document.querySelectorAll(`#s-${seccion} .tar`)){
+    if(t._pl?.parentNode===t)continue;
+    const c=t.querySelector(":scope>h2:first-child,:scope>.fila:first-child h2");if(!c){t.classList.add("sinpl");continue}
+    t._n=c.textContent;t._k=seccion+"/"+(t.dataset.k||t._n);
+    const b=t._pl=document.createElement("button");b.type="button";b.className="pl";b.innerHTML=FLECHA;t.append(b);plegar(t,plegadas.has(t._k));
+    b.onclick=()=>{const si=!t.classList.contains("plegada");plegar(t,si);si?plegadas.add(t._k):plegadas.delete(t._k);
+      try{localStorage.setItem("plegadas",JSON.stringify([...plegadas]))}catch{}}
+  }
+}
+const dl=f=>"<dl>"+f.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${b}</dd>`).join("")+"</dl>";
+const barra=(p,c="")=>`<div class="barra"><i class="${c}" style="width:${Math.max(0,Math.min(100,p||0))}%"></i></div>`;
+const pinta=c=>`<i class="pinta" style="background:${c}"></i>`;
+const est=(c,t)=>`<span class="est ${c}">${t}</span>`;
+const leyenda=(id,ns)=>poner(id,ns.map((x,i)=>`<span><i style="background:${[C1,C2][i]}"></i>${x}</span>`).join(""));
+
+let D=null,ajustes={},reciente=[],seccion="resumen",ultimo=0;
+
+async function api(ruta,cuerpo){
+  const r=await fetch(ruta,cuerpo===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(cuerpo)});
+  if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||"Error "+r.status);
+  return r.json();
+}
+
+/* ---------- Gráficas ---------- */
+class Grafica{
+  // op: min, max (fijos), unidad, dec, mini, barras
+  constructor(caja,op){
+    this.caja=caja;this.op=op;this.c=document.createElement("canvas");caja.append(this.c);this.x=this.c.getContext("2d");
+    this.d=null;this.i=null;
+    new ResizeObserver(()=>this.pintar()).observe(caja);
+    for(const x of["pointermove","pointerdown"])this.c.addEventListener(x,e=>this.mover(e));
+    // Con el dedo, la información se queda hasta tocar otra cosa.
+    this.c.addEventListener("pointerleave",e=>{if(e.pointerType!="touch")this.soltar()});
+    document.addEventListener("pointerdown",e=>{if(this.i!=null&&e.target!=this.c)this.soltar()});
+  }
+  soltar(){this.i=this.sel=null;$("pista").hidden=true;this.pintar()}
+  // En barras por juego: nombre del trozo que hay a esa altura, o null si está fuera de la barra.
+  trozo(y){let r=null,cerca=5;for(const o of this.trozos||[])if(o.i==this.i){const d=y<o.a?o.a-y:y>o.b?y-o.b:0;if(d<cerca){cerca=d;r=o.s}}return r}
+  // t: instantes; series:[{nombre,color,v,max}]
+  datos(t,series){this.d={t,series};this.pintar()}
+  zona(){const m=this.op.mini;return{l:m?0:46,r:m?0:10,a:m?3:8,b:m?0:22,w:this.caja.clientWidth,h:this.caja.clientHeight}}
+  posX(i){const z=this.zona(),k=this.d.t.length,an=z.w-z.l-z.r;return this.op.barras?z.l+an*(i+.5)/k:z.l+(k<2?an:an*i/(k-1))}
+  mover(e){
+    if(!this.d||!this.d.t.length)return;
+    const r=this.c.getBoundingClientRect(),z=this.zona(),k=this.d.t.length,p=(e.clientX-r.left-z.l)/(z.w-z.l-z.r);
+    this.i=Math.max(0,Math.min(k-1,this.op.barras?Math.floor(p*k):Math.round(p*(k-1))));
+    const uno=this.op.juegos?this.trozo(e.clientY-r.top):null;this.sel=uno&&uno.nombre;this.pintar();
+    const ts=this.d.t[this.i],P=$("pista"),f=v=>v==null?"sin datos":this.op.fmt?this.op.fmt(v):n(v,this.op.dec??0)+" "+this.op.unidad;
+    P.innerHTML=this.op.juegos?this.pistaJuegos(uno):`<div class="sec">${this.op.etq?this.op.etq(ts):this.op.vivo?new Date(ts*1000).toLocaleTimeString("es-ES"):fecha(ts)}</div>`+
+      this.d.series.map(s=>`<div class="ley" style="color:var(--tinta)"><span><i style="background:${s.color}"></i>${esc(s.nombre)}: ${f(s.v[this.i])}${s.max&&s.max[this.i]!=null?` (máx. ${f(s.max[this.i])})`:""}</span></div>`).join("");
+    P.hidden=false;
+    P.style.left=P.style.top="0";const an=P.offsetWidth,W=document.documentElement.clientWidth;
+    P.style.left=Math.max(8,e.clientX+18+an+8<=W?e.clientX+18:e.clientX-18-an>=8?e.clientX-18-an:W-an-8)+"px";
+    P.style.top=Math.max(8,e.clientY-P.offsetHeight-12)+"px";
+  }
+  pistaJuegos(uno){
+    const i=this.i,f=this.op.fmt,hay=this.d.series.filter(s=>s.v[i]),tot=hay.reduce((a,s)=>a+s.v[i],0),cab=`<div class="sec">${this.op.etq(this.d.t[i])}</div>`;
+    const fila=(s,t)=>`<div class="ley" style="color:var(--tinta)"><span>${pinta(s.color)}${esc(s.nombre)}: ${t}</span></div>`,partes=s=>s.partes?s.partes[i].map(([j,t])=>`<div class="sec">${esc(j)}: ${f(t)}</div>`).join(""):"";
+    if(uno)return cab+`<div class="ley" style="color:var(--tinta)"><strong>${pinta(uno.color)}${esc(uno.nombre)}</strong></div><div class="num">${f(uno.v[i])}</div>${partes(uno)}${hay.length>1?`<div class="sec">de ${f(tot)} en total</div>`:""}`;
+    return cab+(hay.length?[...hay].reverse().map(s=>fila(s,f(s.v[i]))).join("")+(hay.length>1?`<div class="sec">Total: ${f(tot)}</div>`:""):"Sin horas");
+  }
+  pintar(){
+    const z=this.zona();if(!z.w||!z.h||!this.d)return;
+    const q=devicePixelRatio||1,x=this.x,W=Math.round(z.w*q),H=Math.round(z.h*q);
+    if(this.c.width!=W||this.c.height!=H){this.c.width=W;this.c.height=H}
+    x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,z.w,z.h);
+    const{t,series}=this.d,k=t.length,al=z.h-z.a-z.b;let mx=this.op.max;
+    if(mx==null){
+      mx=this.op.minMax||1;
+      for(let i=0;i<k;i++){const vs=series.map(s=>s.v[i]||0);mx=Math.max(mx,this.op.barras?vs.reduce((a,b)=>a+b,0):Math.max(...vs))}
+      if(this.op.eje===ejeH)mx=[1,2,4,6,8,12,16,24,40,60,80,120,200,400,800].map(f=>f*3600).find(f=>f>=mx)||mx;
+      else{const p=10**Math.floor(Math.log10(mx));mx=[1,2,2.5,5,10].map(f=>f*p).find(f=>f>=mx)}
+    }
+    const Y=v=>z.a+al*(1-Math.min(v,mx)/mx);
+    x.font='12px "Segoe UI",sans-serif';x.lineWidth=1;
+    if(!this.op.mini){
+      x.fillStyle="#a3a3a3";x.textAlign="right";x.textBaseline="middle";
+      for(const f of[0,.5,1]){
+        const y=Math.round(Y(mx*f))+.5;x.strokeStyle=f?"#303030":"#474747";
+        x.beginPath();x.moveTo(z.l,y);x.lineTo(z.w-z.r,y);x.stroke();
+        const v=mx*f;x.fillText(this.op.eje?this.op.eje(v):n(v,v&&v<10&&v%1?1:0),z.l-7,y);
+      }
+      x.textBaseline="alphabetic";
+      const m=Math.max(2,Math.min(5,Math.floor(z.w/130)));
+      for(let j=0;j<m&&k>1;j++){
+        const i=Math.round(j*(k-1)/(m-1));x.textAlign=j==0?"left":j==m-1?"right":"center";
+        const T=this.op.etqEje?this.op.etqEje(t[i]):this.op.vivo?(i==k-1?"ahora":"hace "+Math.round(t[k-1]-t[i])+" s"):t[k-1]-t[0]>90000?new Date(t[i]*1000).toLocaleDateString("es-ES",{day:"numeric",month:"short"}):hora(t[i]);
+        x.fillText(T,j==0?z.l:j==m-1?z.w-z.r:this.posX(i),z.h-5);
+      }
+      if(!series.some(s=>s.v.some(v=>v!=null))){x.textAlign="center";x.fillText(this.op.vacio||"Sin datos en este periodo",(z.w+z.l)/2,z.a+al/2-10)}
+    }
+    if(this.op.barras){
+      const an=Math.max(2,Math.min(24,(z.w-z.l-z.r)/k-2));this.trozos=[];
+      for(let i=0;i<k;i++){
+        let base=0;const cx=this.posX(i)-an/2,alta=this.op.juegos?series.findLast(s=>s.v[i]):null;
+        series.forEach(s=>{const v=s.v[i];if(!v)return;const y0=Y(base),y1=Y(base+v),alto=Math.max(1,y0-y1-(base?2:0));
+          x.fillStyle=s.color;x.globalAlpha=(this.i==null||this.i==i)&&(!this.sel||this.sel==s.nombre)?1:this.sel?.25:.5;x.beginPath();
+          const re=alta&&alta!=s?0:Math.min(4,alto);this.trozos.push({i,s,a:y1,b:y1+alto});
+          x.roundRect(cx,y1,an,alto,[re,re,0,0]);x.fill();base+=v});
+      }
+      x.globalAlpha=1;return;
+    }
+    if(this.i!=null&&this.i<k){const cx=this.posX(this.i);x.strokeStyle="#6a6a6a";x.beginPath();x.moveTo(cx,z.a);x.lineTo(cx,z.h-z.b);x.stroke()}
+    for(const s of series){
+      x.strokeStyle=x.fillStyle=s.color;x.lineWidth=2;x.lineJoin="round";x.beginPath();let abierto=false;
+      for(let i=0;i<k;i++){
+        const v=s.v[i];if(v==null){abierto=false;continue}
+        const X=this.posX(i),y=Y(v);
+        if(!abierto&&s.v[i+1]==null){x.moveTo(X-1,y);x.lineTo(X+1,y)}else abierto?x.lineTo(X,y):x.moveTo(X,y);
+        abierto=true;
+      }
+      x.stroke();
+      if(this.op.area){  // relleno suave bajo cada tramo con datos
+        const gr=x.createLinearGradient(0,z.a,0,z.h-z.b);gr.addColorStop(0,s.color+"55");gr.addColorStop(1,s.color+"00");x.fillStyle=gr;
+        for(let i=0;i<k;i++){if(s.v[i]==null)continue;let j=i;while(j+1<k&&s.v[j+1]!=null)j++;
+          if(j>i){x.beginPath();x.moveTo(this.posX(i),Y(0));for(let q=i;q<=j;q++)x.lineTo(this.posX(q),Y(s.v[q]));x.lineTo(this.posX(j),Y(0));x.fill()}i=j}
+        x.fillStyle=x.strokeStyle=s.color}
+      if(this.i!=null&&s.v[this.i]!=null){x.beginPath();x.arc(this.posX(this.i),Y(s.v[this.i]),4,0,7);x.fill();x.strokeStyle="#191919";x.stroke()}
+    }
+  }
+}
+const G={};
+const vivo=(id,op)=>G[id]=new Grafica($(id),{vivo:true,...op});
+vivo("gCpu",{mini:1,area:1,max:100,unidad:"%"});vivo("gGpu",{mini:1,area:1,max:100,unidad:"%"});vivo("gRam",{mini:1,area:1,max:100,unidad:"%"});
+vivo("gRed",{mini:1,area:1,unidad:"Mbps",dec:2});vivo("gRed2",{unidad:"Mbps",dec:2});
+vivo("gUso",{max:100,unidad:"%"});vivo("gTmp",{max:100,unidad:"°C",vacio:"Sin lecturas"});
+vivo("gFps",{unidad:"FPS",minMax:60,vacio:"Sin mediciones"});vivo("gMs",{unidad:"ms",dec:1,vacio:"Sin mediciones"});leyenda("lMs",["Media","Peor"]);
+const ejeB=v=>v>=1e9?n(v/1e9,v<1e10&&v%1e9?1:0)+" GB":v>=1e6?n(v/1e6)+" MB":v?n(v/1e3)+" kB":"0";
+G.gHora=new Grafica($("gHora"),{barras:1,fmt:bytes,eje:ejeB,minMax:1e6,etqEje:hora,etq:t=>fecha(t)});
+const dia=t=>new Date(t*1000).toLocaleDateString("es-ES",{day:"numeric",month:"short"});
+G.gDia=new Grafica($("gDia"),{barras:1,fmt:bytes,eje:ejeB,minMax:1e6,etqEje:dia,etq:dia});
+vivo("gTmpR",{area:1,max:100,unidad:"°C",vacio:"Sin lecturas"});
+G.gHoraR=new Grafica($("gHoraR"),{area:1,max:100,unidad:"%",dec:1});leyenda("lHoraR",["CPU","GPU"]);leyenda("lTmpR",["CPU","GPU"]);
+const durar=s=>{s=Math.round(s/60);return s<60?s+" min":Math.floor(s/60)+" h"+(s%60?" "+s%60+" min":"")};
+const ejeH=v=>n(v/3600,v&&v<36000&&v%3600?1:0)+" h",diaS=t=>new Date(t*1000).toLocaleDateString("es-ES",{weekday:"short"});
+G.gHorasR=new Grafica($("gHorasR"),{barras:1,juegos:1,vacio:"Todavía no hay horas",fmt:durar,eje:ejeH,max:null,etqEje:diaS,etq:t=>dia(t)});
+G.gHoras=new Grafica($("gHoras"),{barras:1,juegos:1,vacio:"Todavía no hay horas",fmt:durar,eje:ejeH,etqEje:t=>etqP(t),etq:t=>etqP(t,1)});
+leyenda("lUso",["CPU","GPU"]);leyenda("lTmp",["CPU","GPU"]);leyenda("lRed",["Bajada","Subida"]);leyenda("lCon",["Bajada","Subida"]);
+
+function vivas(id,cols,nombres,colores=[C1,C2]){
+  const t=reciente.map(r=>r[0]);
+  G[id].datos(t,cols.map((c,i)=>({nombre:nombres[i],color:colores[i],v:reciente.map(r=>r[c])})));
+}
+
+/* ---------- Estados ---------- */
+function eTemp(v,clave){
+  if(v==null)return ND;
+  const l=ajustes[clave]?.valor??85;
+  return v>=l?est("mal",n(v)+" °C, alta"):v>=l-8?est("ojo",n(v)+" °C, algo alta"):est("bien",n(v)+" °C");
+}
+const esSSD=d=>d.tipo=="SSD"||d.bus=="NVMe";
+const cDisco=d=>esSSD(d)?"ssd_temp":"hdd_temp";
+function eLibre(u){
+  const p=100*u.libre/u.total,l=ajustes.disco_libre?.valor??10;
+  return{p,c:p<=l?"mal":p<=l+5?"ojo":""};
+}
+const espacio=u=>{
+  const nom=`${esc(u.letra)}:${u.etiqueta?" "+esc(u.etiqueta):""}`;
+  if(!u.total)return`<div class="unidad"><div class="fila"><span>${nom}</span>${ND}</div><p class="porque">Windows no deja leer el espacio: la unidad puede estar bloqueada o recién desconectada.</p></div>`;
+  const e=eLibre(u);
+  return`<div class="unidad"><div class="fila"><span>${nom}</span><span>${bytes(u.libre)} libres de ${bytes(u.total)}${e.c?" "+est(e.c,e.c=="mal"?"Casi lleno":"Poco espacio"):""}</span></div>${barra(100-e.p,e.c)}</div>`};
+const fallo=k=>D.errores[k]?`<p class="porque">Motivo: ${esc(D.errores[k])}</p>`:"";
+
+/* ---------- Secciones ---------- */
+const pintar={
+  resumen(){
+    const{cpu:c,gpu:g,ram:r,red:w}=D;
+    const anillo=(id,v,color,f,k)=>poner(id,`<svg viewBox="0 0 104 104" role="img" aria-label="${v==null?"No disponible":n(v)+" %"}"><circle cx="52" cy="52" r="46"/>${v>=.5?`<circle class="v" cx="52" cy="52" r="46" pathLength="100" stroke-dasharray="${Math.min(100,v)} 100" transform="rotate(-90 52 52)" style="stroke:${color}"/>`:""}<text x="52" y="61">${v==null?"—":n(v)+" %"}</text></svg><div style="min-width:0;flex:1">${dl(f)}${fallo(k)}</div>`);
+    anillo("rCpu",c.uso,C1,[["Temperatura",eTemp(c.temp,"cpu_temp")],["Consumo",con(c.vatios,"W")],["Frecuencia",c.mhz?n(c.mhz/1000,2)+" GHz":ND]],"cpu");
+    anillo("rGpu",g.uso,C2,[["Temperatura",eTemp(g.temp,"gpu_temp")],["Consumo",con(g.vatios,"W")],["VRAM",g.vram_total?`${gib(g.vram_usada)} de ${gib(g.vram_total)} GB`:ND]],"gpu");
+    anillo("rRam",r.pct,C1,[["En uso",r.total?gib(r.usada)+" GB":ND],["Libre",r.total?gib(r.total-r.usada)+" GB":ND],["Total",r.total?gib(r.total)+" GB":ND]],"ram");
+    poner("rRedEst",eRed(w));
+    poner("rRed",`<div class="dos"><div><div class="num">${red(w.bajada)}</div><div class="sec">Bajada</div></div><div><div class="num">${red(w.subida)}</div><div class="sec">Subida</div></div></div><div class="sec" style="margin-top:10px">Ping: ${w.ping==null?"sin respuesta":w.ping?n(w.ping)+" ms":"menos de 1 ms"}</div>`);
+    vivas("gCpu",[1],["CPU"]);vivas("gGpu",[2],["GPU"],[C2]);vivas("gRam",[3],["RAM"]);vivas("gRed",[4,5],["Bajada","Subida"]);vivas("gTmpR",[6,7],["CPU","GPU"]);
+    poner("rTemp",dl([["Procesador",eTemp(c.temp,"cpu_temp")],["Tarjeta gráfica",eTemp(g.temp,"gpu_temp")],...D.discos.map(d=>[d.nombre,eTemp(d.temp,cDisco(d))])])+
+      (c.temp==null?`<p class="porque">Procesador: ${esc(D.motivos.placa)}</p>`:"")+
+      (D.discos.some(d=>d.temp==null)?`<p class="porque">Discos: Windows no da la temperatura de ese modelo sin permisos de administrador.</p>`:""));
+    poner("rEsp",D.discos.flatMap(d=>d.unidades).sort((a,b)=>a.letra.localeCompare(b.letra)).map(espacio).join("")||`<p class="porque">${D.errores["inventario de discos"]?esc(D.errores["inventario de discos"]):"Buscando discos…"}</p>`);
+    const q=(D.procesos?.cpu||[]).slice(0,6),mx=Math.max(1,...q.map(x=>x.cpu));
+    poner("rProc",q.map(x=>`<div class="puesto"><div class="fila"><span class="largo">${esc(x.nombre.replace(/\.exe$/i,""))}</span><span>${n(x.cpu,1)} %</span></div>${barra(100*x.cpu/mx)}</div>`).join("")||`<p class="porque">Midiendo…</p>${fallo("procesos")}`);
+    const al=(D.alarmas?.lista||[]).map(a=>({...a,t:cuando(a)})).filter(a=>a.t).sort((a,b)=>a.t-b.t).slice(0,4);
+    poner("rAlarmas",al.map(a=>`<div class="puesto fila"><span class="largo">${esc(a.nombre)}</span><span>${a.tipo=="cuenta"||a.aplazada?reloj(a.t-D.ts):fechaA(a.t)}</span></div>`).join("")||'<p class="porque">No hay ninguna. Créalas en la pestaña <a href="#alarmas" style="color:inherit">Alarmas</a>.</p>'+fallo("alarmas"));
+    if(Date.now()-(pintar.tRes||0)>30000){pintar.tRes=Date.now();cargarResumen()}
+  },
+  rendimiento(){
+    const{cpu:c,gpu:g,placa:p,sistema:s}=D;
+    vivas("gUso",[1,2],["CPU","GPU"]);vivas("gTmp",[6,7],["CPU","GPU"]);
+    poner("pCpu",`<div class="sec">${esc(s.cpu||"")}${s.nucleos?`, ${s.nucleos} núcleos y ${s.hilos} hilos`:""}</div>`+dl([["Uso total",con(c.uso,"%")],["Frecuencia media",con(c.mhz,"MHz")],["Temperatura",eTemp(c.temp,"cpu_temp")],["Consumo",con(c.vatios,"W",1)]])+
+      (c.temp==null||c.vatios==null?`<p class="porque">Temperatura y consumo: ${esc(D.motivos.placa)}</p>`:"")+fallo("frecuencia"));
+    const v=g.ventiladores||[];
+    poner("pGpu",`<div class="sec">${esc(s.gpu||"")}</div>`+dl([["Uso",con(g.uso,"%")],["VRAM",g.vram_total?`${gib(g.vram_usada)} de ${gib(g.vram_total)} GB (${n(g.vram_pct)} %)`:ND],
+      ["Frecuencia del chip",con(g.mhz,"MHz")],["Frecuencia de la memoria",con(g.mhz_mem,"MHz")],["Temperatura",eTemp(g.temp,"gpu_temp")],
+      ["Punto más caliente",con(g.punto_caliente,"°C")],["Temperatura de la VRAM",con(g.temp_mem,"°C")],
+      ["Consumo",g.vatios==null?ND:`${n(g.vatios)} W${g.vatios_max?` de ${g.vatios_max} W`:""}`],
+      ...(v.length?v.map((x,i)=>[`Ventilador ${i+1}`,x.rpm?n(x.rpm)+" rpm":"Parado"]):[["Ventiladores",g.ventilador_pct==null?ND:g.ventilador_pct?g.ventilador_pct+" %":"Parados"]])])+
+      (g.punto_caliente==null||g.temp_mem==null?`<p class="porque">Punto más caliente y VRAM: ${esc(D.motivos.lhm)}</p>`:"")+fallo("gpu"));
+    poner("pNuc",(c.nucleos||[]).map((u,i)=>`<div><div class="fila"><span class="sec">Hilo ${i+1}</span><span>${n(u)} %</span></div>${barra(u)}<div class="sec">${c.mhz_nucleos?.[i]?n(c.mhz_nucleos[i])+" MHz":ND}</div></div>`).join("")||ND);
+    const f=[...p.ventiladores.map(x=>[x.nombre,n(x.rpm)+" rpm"]),...p.temps.map(x=>[x.nombre,n(x.temp)+" °C"])];
+    poner("pPlaca",(s.placa?`<div class="sec">${esc(s.placa)}</div>`:"")+(f.length?dl(f)+`<p class="porque">LibreHardwareMonitor no sabe qué mide cada sensor en este modelo de placa, por eso van numerados. Alguna temperatura puede ser de una entrada sin conectar y no ser real; no generan avisos.</p>`:`<p>${ND}</p><p class="porque">${esc(D.motivos.placa)}</p>`));
+  },
+  discos(){
+    tarjetas("dLista",D.discos.map(d=>{
+      const s=d.salud,m=d.nvme,sal=s==null?ND:est(s=="Correcta"?"bien":s=="Advertencia"?"ojo":"mal",s);
+      const f=[["Salud SMART",sal],["Temperatura",eTemp(d.temp,cDisco(d))]];
+      if(m)f.push(["Vida útil gastada",n(m.desgaste)+" %"],["Total escrito",n(m.escrito_tb,1)+" TB"],["Horas encendido",n(m.horas)],["Errores de datos",m.errores?est("mal",n(m.errores)):"0"],["Apagados bruscos",n(m.apagones)]);
+      else{if(d.horas!=null)f.push(["Horas encendido",n(d.horas)]);if(d.errores_sin_corregir!=null)f.push(["Errores sin corregir",d.errores_sin_corregir?est("ojo",n(d.errores_sin_corregir)):"0"])}
+      const mb=v=>v==null?ND:n(v,1)+" <small>MB/s</small>";
+      return{k:d.id,cab:`<h2>${esc(d.nombre)}</h2><span class="sec">${[d.tipo,d.bus,bytes(d.tam)].filter(Boolean).join(" · ")}</span>`,html:`
+      <div class="dos"><div><div class="num">${mb(d.lectura)}</div><div class="sec">Lectura</div></div><div><div class="num">${mb(d.escritura)}</div><div class="sec">Escritura</div></div></div>
+      ${d.unidades.map(espacio).join("")}${dl(f)}${d.temp==null?`<p class="porque">Temperatura: ${D.sistema.admin?"este disco no la comunica.":"este modelo no la da sin permisos de administrador. Prueba a abrir el panel como administrador."}</p>`:""}
+      ${d.errores_sin_corregir?`<p class="porque">El disco ha tenido errores que no pudo corregir. Aunque su salud figure como correcta, guarda copia de lo importante.</p>`:""}
+      ${!m&&d.horas==null&&!D.sistema.admin?`<p class="porque">Horas de uso y errores: necesitan permisos de administrador.</p>`:""}`}}),
+      `<div class="tar">${D.errores["inventario de discos"]||D.errores.discos?ND+`<p class="porque">${esc(D.errores["inventario de discos"]||D.errores.discos)}</p>`:"Buscando discos…"}</div>`);
+  },
+  internet(){
+    const w=D.red;
+    poner("iAhora",`<div class="dos"><div><div class="num">${red(w.bajada)}</div><div class="sec">Bajada${w.bajada!=null?`, ${n(w.bajada/8,2)} MB/s`:""}</div></div><div><div class="num">${red(w.subida)}</div><div class="sec">Subida${w.subida!=null?`, ${n(w.subida/8,2)} MB/s`:""}</div></div></div>`+(w.adaptador?`<div class="sec">Adaptador: ${esc(w.adaptador)}</div>`:`<p class="porque">Ningún adaptador tiene salida a internet.</p>`));
+    vivas("gRed2",[4,5],["Bajada","Subida"]);
+    const ms=v=>v==null?'<span class="nd">Sin respuesta</span>':v?n(v)+" ms":"menos de 1 ms";
+    const pe=w.perdida;
+    poner("iPing",dl([["Estado",eRed(w)],["Ping a internet",ms(w.ping)],["Ping al router",ms(w.ping_router)],["Pérdida de paquetes",pe==null?ND:est(pe>=5?"mal":pe>0?"ojo":"bien",n(pe,1)+" %")]])+
+      `<p class="porque">Un ping cada 2 segundos a 1.1.1.1 (Cloudflare). La pérdida se calcula con los últimos ${w.muestras||0} intentos.</p>`+
+      (w.ping!=null&&w.ping_router==null?`<p class="porque">Hay internet, pero el router no contesta al ping.</p>`:"")+fallo("ping"));
+    const v=D.velocidad||{},ac=v.fase=="bajada"||v.fase=="subida";
+    poner("iTest",ac?`<div class="num">${n(v.mbps||0,1)} <small>Mbps</small></div><div class="sec">Midiendo la ${v.fase}…</div>`:v.fase=="error"?`<p class="porque">${esc(v.error)}</p>`:"");
+    $("bTest").disabled=ac;
+    if(pintar.fase!==v.fase){pintar.fase=v.fase;cargarTests()}
+    if(Date.now()-(pintar.tCons||0)>15000){pintar.tCons=Date.now();cargarConsumo()}
+  },
+  historial(){
+    const s=$("hDisco"),k=D.discos.map(d=>d.id).join();
+    if(s._k!==k){s._k=k;const v=s.value;s.innerHTML=D.discos.map(d=>`<option value="${d.id}">${esc(d.nombre)}</option>`).join("");const ini=D.discos.some(d=>d.id==v)?v:D.discos.find(d=>d.unidades.some(u=>u.letra=='C'))?.id;if(ini)s.value=ini;pintar.tHist=0}
+    if(Date.now()-(pintar.tHist||0)>(rango=="1h"?15000:120000)){pintar.tHist=Date.now();cargarHistorial()}
+  },
+  avisos(){if(Date.now()-(pintar.tAv||0)>10000){pintar.tAv=Date.now();cargarAvisos()}}
+};
+Object.assign(pintar,{
+  dispositivos(){
+    const g=[["Monitores",["Monitor"]],["Audio",["Salida de audio","Micrófono"]],["USB",["USB"]],["Mandos",["Mando"]],["Bluetooth",["Bluetooth"]]];
+    const vacio={Mandos:"Ningún mando conectado. Aparecerá aquí al encenderlo.",Bluetooth:"Ningún dispositivo Bluetooth conectado."};
+    poner("vLista",g.map(([t,ks])=>{const f=D.dispositivos.filter(d=>ks.includes(d.tipo));
+      return`<div class="tar"><h2>${t}</h2>${f.length?"<dl>"+f.map(d=>`<dt class="largo">${esc(d.nombre)}</dt><dd>${d.conectado?est("bien","Conectado"):`<span class="est nd">Desconectado</span>`}</dd>`).join("")+"</dl>":`<p class="porque">${vacio[t]||"Nada detectado."}</p>`}</div>`}).join("")+fallo("dispositivos"));
+    const l=D.lan;$("bLan").disabled=l.buscando;
+    poner("vLan",l.buscando?'<p class="porque">Buscando, tarda unos segundos…</p>':l.error?`<p class="porque">No se pudo buscar: ${esc(l.error)}.</p>`:!l.ts?'<p class="porque">Pulsa «Buscar equipos». Envía un ping a cada dirección de tu red de casa y solo se hace cuando tú lo pides.</p>':
+      `<div class="tabla"><table><tr><th>Dirección</th><th>Nombre</th><th>MAC</th></tr>${l.equipos.map(e=>`<tr><td>${e.ip}</td><td>${e.papel?e.papel+(e.nombre?" ("+esc(e.nombre)+")":""):e.nombre?esc(e.nombre):'<span class="nd">No da su nombre</span>'}</td><td>${e.mac||"—"}${e.mac_privada?' <span class="sec">privada</span>':""}</td></tr>`).join("")}</table></div>
+      <p class="porque">${l.equipos.length} equipos vistos el ${fecha(l.ts)} en ${esc(l.red)}. Los que estén apagados o dormidos no aparecen. «Privada» es una dirección aleatoria, típica de móviles.</p>`);
+    const k=JSON.stringify(D.dispositivos);if(pintar.kD!==k){pintar.kD=k;cargarCambios()}
+  },
+  juegos(){
+    const js=D.juegos||[],varios=js.length>1,v=(x,u)=>x==null?ND:n(x)+" "+u;
+    const uno=j=>{const p=j.picos;return{k:j.exe,cab:`<h2>${esc(j.nombre)}</h2>${varios?`<span class="sec">${j.principal?"Jugando":"De fondo"}</span>`:""}`,html:`<div class="sec">${esc(j.exe)}, desde las ${hora(j.inicio)}</div>
+      <div class="dos"><div><div class="num">${j.fps==null?ND:n(j.fps)+" <small>FPS</small>"}</div><div class="sec">Ahora</div></div><div><div class="num">${j.ms==null?ND:n(j.ms,1)+" <small>ms</small>"}</div><div class="sec">Por fotograma</div></div></div>${j.motivo?`<p class="porque">${esc(j.motivo)}</p>`:""}
+      ${j.resumen.media?dl([["FPS medios de la partida",n(j.resumen.media)],["1 % más bajo",n(j.resumen.bajo1)]]):""}
+      <h3 style="margin-top:16px">Picos del PC en esta partida</h3>${Object.keys(p).length?dl([["Procesador",v(p.cpu,"%")],["Temperatura del procesador",v(p.cpu_temp,"°C")],["Tarjeta gráfica",v(p.gpu,"%")],["Temperatura de la gráfica",v(p.gpu_temp,"°C")],["Consumo de la gráfica",v(p.gpu_w,"W")],["VRAM",v(p.vram,"%")],["RAM",v(p.ram,"%")]]):'<p class="porque">Empezarán a contar cuando pases a este juego.</p>'}`}};
+    tarjetas("jAhora",js.map(uno),`<div class="tar"><h2>Ningún juego en marcha</h2><p class="porque">Al abrir uno aparecerán aquí sus FPS y los picos de la partida.${D.sistema.admin?"":" Para medir FPS, abre el panel como administrador."}</p>${fallo("juegos")}${fallo("fps")}</div>`);
+    poner("jNota",varios?"Los picos y los FPS medios se apuntan solo al juego que tienes delante, para que el de fondo no los mezcle.":"");
+    const j=js.find(x=>x.id==jVer)||js.find(x=>x.principal)||js[0];
+    $("jGraf").hidden=!j;$("jGraf").style.display=j?"":"none";
+    $("jElegir").hidden=!varios;$("jElegir").style.display=varios?"":"none";
+    if(varios)poner("jElegir",`<span class="sec">Gráficas de</span>`+js.map(x=>`<button data-j="${x.id}" aria-pressed="${x==j}">${esc(x.nombre)}</button>`).join(""));
+    if(j){const f=fps[j.id]||[],t=f.map(x=>x[0]);G.gFps.datos(t,[{nombre:"FPS",color:C1,v:f.map(x=>x[1])}]);
+      G.gMs.datos(t,[{nombre:"Media",color:C1,v:f.map(x=>x[2])},{nombre:"Peor",color:C2,v:f.map(x=>x[3])}])}
+    const k=js.map(x=>x.id+"-"+x.inicio).join()||"0";if(pintar.kJ!==k){pintar.kJ=k;cargarJuegos()}
+  },
+  descargas(){
+    const w=D.descargas;
+    if(!w){poner("wAvisos",`<div class="tar">${ND}${fallo("descargas")}</div>`);return}
+    poner("wAvisos",[...w.avisos,...w.errores].map(a=>`<div class="tar" style="margin-bottom:14px">${esc(a)}</div>`).join(""));
+    const dur=s=>s>=3600?`${Math.floor(s/3600)} h ${Math.round(s%3600/60)} min`:s>=60?`${Math.round(s/60)} min`:s+" s";
+    tarjetas("wLista",w.lista.map(d=>{const p=d.total?100*d.hecho/d.total:null;
+      return{k:d.programa+"/"+d.nombre,cab:`<h2 class="largo">${esc(d.nombre)}</h2><span class="sec">${esc(d.programa)}</span>`,html:`
+      <div class="dos"><div><div class="num">${d.mbs==null?(d.estado=="en cola"?'<small>En cola o en pausa</small>':ND):d.estado=="parada"?"<small>Parada</small>":n(d.mbs,1)+" <small>MB/s</small>"}</div><div class="sec">Velocidad</div></div>
+      <div><div class="num">${p==null?bytes(d.hecho):n(p,1)+" <small>%</small>"}</div><div class="sec">${p==null?"Descargado":bytes(d.hecho)+" de "+bytes(d.total)}</div></div></div>${p==null?"":barra(p)}
+      ${dl([["Tiempo restante",d.segundos==null?ND:dur(d.segundos)],["Libre en "+d.destino.slice(0,2),d.libre==null?ND:bytes(d.libre)+(d.cabe===false?" "+est("mal","No cabe"):"")]])}${d.motivo?`<p class="porque">${esc(d.motivo)}</p>`:""}`}}),
+      `<div class="tar"><h2>No hay descargas en curso</h2><p class="porque">Vigila los navegadores (carpetas ${w.carpetas.map(c=>esc(c.split("\\").pop())).join(" y ")}), Steam y qBittorrent. Las de Epic, Battle.net, EA, GOG y Ubisoft no se pueden leer.</p></div>`);
+    const k=w.lista.length+"|"+(D.noticias.at(-1)?.id||0);if(pintar.kW!==k){pintar.kW=k;cargarDescargas()}
+  },
+  procesos(){
+    const p=D.procesos;if(!p){poner("oCpu",D.errores.procesos?ND+fallo("procesos"):'<p class="porque">Midiendo…</p>');return}
+    const nom=x=>esc({"Memory Compression":"Memoria comprimida de Windows","System":"Sistema de Windows"}[x.nombre]||x.nombre)+(x.n>1?` <span class="sec">${x.n} procesos</span>`:"");
+    const t=(id,f,c)=>poner(id,`<table><tr><th>Programa</th>${c.map(x=>`<th class="r">${x[0]}</th>`).join("")}</tr>${f.map(x=>`<tr><td class="largo">${nom(x)}</td>${c.map(y=>`<td class="r">${y[1](x)}</td>`).join("")}</tr>`).join("")}</table>`);
+    t("oCpu",p.cpu,[["CPU",x=>n(x.cpu,1)+" %"]]);t("oRam",p.ram,[["RAM",x=>bytes(x.ram)]]);
+    p.disco.length?t("oDisco",p.disco,[["Lee",x=>n(x.lee,1)+" MB/s"],["Escribe",x=>n(x.escribe,1)+" MB/s"]]):poner("oDisco",'<p class="porque">Ningún programa está usando el disco.</p>');
+    poner("oNota",`${p.total} procesos en total, actualizados cada 3 segundos. Los del mismo programa se suman.${p.disco_real?"":" Sin permisos de administrador, la columna de disco incluye también red y otras transferencias del programa."} Este panel no puede cerrar ninguno.`);
+  }
+});
+const eRed=w=>w.conectado==null?"Comprobando…":w.conectado?est("bien","Conectado"):est("mal","Sin conexión");
+
+async function cargarConsumo(){
+  try{
+    const c=await api("/api/consumo"),b=(t,x)=>`<div><div class="sec">${t}</div><div class="num">${bytes(x[0]+x[1])}</div><div class="sec">${bytes(x[0])} de bajada y ${bytes(x[1])} de subida</div></div>`;
+    poner("iCons",b("Esta hora",c.hora)+b("Hoy",c.dia)+b("Este mes",c.mes));
+    poner("iDesde",`Solo cuenta mientras el panel está abierto${c.desde?`; empezó a medir el ${fecha(c.desde)}`:""}. Incluye también el tráfico con otros equipos de tu casa.`);
+    for(const[g,f]of[["gHora",c.por_hora],["gDia",c.por_dia]])
+      G[g].datos(f.map(x=>x[0]),[{nombre:"Bajada",color:C1,v:f.map(x=>x[1])},{nombre:"Subida",color:C2,v:f.map(x=>x[2])}]);
+  }catch(e){poner("iDesde","No se pudo leer el consumo: "+esc(e.message))}
+}
+async function cargarTests(){
+  try{const f=await api("/api/velocidad");
+    poner("iTests",f.length?`<div class="tabla"><table><tr><th>Fecha</th><th>Bajada</th><th>Subida</th></tr>${f.map(x=>`<tr><td>${fecha(x[0])}</td><td>${n(x[1],1)} Mbps</td><td>${n(x[2],1)} Mbps</td></tr>`).join("")}</table></div>`:"")}catch{}
+}
+$("bTest").onclick=async()=>{$("bTest").disabled=true;try{await api("/api/velocidad",{})}catch(e){poner("iTest",`<p class="porque">${esc(e.message)}</p>`)}};
+
+/* ---------- Dispositivos, juegos y descargas ---------- */
+let fps={},jVer=null;  // jVer: juego elegido para las gráficas; si no, el que tienes delante
+$("jElegir").onclick=e=>{const x=e.target.dataset.j;if(x){jVer=x;refrescar()}};
+const tablaDe=(c,f,v)=>f.length?`<table><tr>${c.map(x=>`<th>${x}</th>`).join("")}</tr>${f.map(x=>`<tr>${x.map(y=>`<td class="largo">${y}</td>`).join("")}</tr>`).join("")}</table>`:`<p class="porque">${v}</p>`;
+async function cargarCambios(){try{const f=await api("/api/cambios");
+  poner("vCambios",tablaDe(["Cuándo","Dispositivo","Tipo","Cambio"],f.map(c=>[fecha(c.ts)+(c.cerrado?'<div class="sec">Ocurrió con el panel cerrado</div>':""),esc(c.nombre),esc(c.tipo),c.conectado?est("bien","Conectado"):'<span class="est nd">Desconectado</span>']),"Todavía no hay cambios. Se anotan al conectar o quitar algo."))}catch{}}
+$("bLan").onclick=async()=>{$("bLan").disabled=true;try{await api("/api/lan",{})}catch(e){poner("vLan",`<p class="porque">${esc(e.message)}</p>`)}};
+async function cargarJuegos(){try{const r=await api("/api/juegos"),v=(x,u,d=0)=>x==null?"—":n(x,d)+u;fps=r.reciente;
+  poner("jPartidas",tablaDe(["Juego","Fecha","Duración","FPS medios","1 % más bajo","CPU máx.","GPU máx."],r.partidas.map(p=>[esc(p.nombre),fecha(p.inicio),n((p.fin-p.inicio)/60)+" min",v(p.media,""),v(p.bajo1,""),v(p.cpu,"%")+(p.cpu_temp==null?"":", "+v(p.cpu_temp," °C")),v(p.gpu,"%")+(p.gpu_temp==null?"":", "+v(p.gpu_temp," °C"))]),"Se guardan al cerrar el juego, si has jugado más de un minuto."));
+  poner("jSel",r.programas.map(x=>`<option>${esc(x)}</option>`).join(""));
+  poner("jExtra",r.extra.length?`<div class="tabla"><table>${r.extra.map(x=>`<tr><td class="largo">${esc(x)}</td><td class="r"><button data-exe="${esc(x)}">Quitar</button></td></tr>`).join("")}</table></div>`:"")}catch{}}
+const marcar=async(exe,activo)=>{try{await api("/api/juegos",{exe,activo});await cargarJuegos()}catch(e){poner("jExtra",`<p class="porque">${esc(e.message)}</p>`)}};
+$("jMarcar").onclick=()=>$("jSel").value&&marcar($("jSel").value,true);
+$("jExtra").onclick=e=>{const x=e.target.dataset.exe;if(x)marcar(x,false)};
+async function cargarDescargas(){try{const f=await api("/api/descargas");
+  poner("wHist",tablaDe(["Fecha","Archivo","Programa","Tamaño","Estado"],f.map(d=>[fecha(d.ts),esc(d.nombre),esc(d.programa),bytes(d.bytes),esc(d.estado[0].toUpperCase()+d.estado.slice(1))]),"Aquí quedarán las que terminen con el panel abierto."))}catch{}}
+
+/* ---------- Horas de juego ---------- */
+let horas=[],modo="d";
+const MODOS={d:["Por día","Hoy",14],s:["Por semana","Esta semana",12],m:["Por mes","Este mes",12]};
+// Primer día del periodo que está k periodos atrás (las semanas empiezan en lunes)
+const inicioP=(m,k=0,f=new Date())=>m=="d"?new Date(f.getFullYear(),f.getMonth(),f.getDate()-k):m=="s"?new Date(f.getFullYear(),f.getMonth(),f.getDate()-(f.getDay()+6)%7-7*k):new Date(f.getFullYear(),f.getMonth()-k,1);
+const etqP=(t,largo)=>{const d=new Date(t*1000);return modo=="m"?d.toLocaleDateString("es-ES",{month:largo?"long":"short",year:largo?"numeric":undefined}):largo?(modo=="s"?"Semana del ":"")+d.toLocaleDateString("es-ES",{weekday:modo=="s"?undefined:"short",day:"numeric",month:"short"}):dia(t)};
+const sumar=(f,i=4)=>f.reduce((a,x)=>a+x[i],0);
+const entre=(m,k,f=horas)=>{const a=inicioP(m,k),b=inicioP(m,k-1);return f.filter(x=>x[0]>=a&&x[0]<b)};
+// horas: [fecha, dia, juego, segundos con la ventana delante, segundos en marcha (también minimizado)]
+async function leerHoras(){horas=(await api("/api/horas")).map(x=>{const[a,m,d]=x[0].split("-").map(Number);return[new Date(a,m-1,d),...x]});repartirColores()}
+// Un color fijo para cada uno de los 5 juegos más jugados del último año, por orden de estreno; el resto va junto en gris.
+// Ni verde, ni ámbar, ni rojo: esos indican estados.
+const CJ=[C1,C2,"#1aacbd","#a06be8","#bf7f45"],GRIS="#8a8a8a",OTROS="Otros juegos";let colorJ=new Map();
+const colorDe=j=>colorJ.get(j)||GRIS;
+function repartirColores(){
+  const año=inicioP("d",365),tot=new Map(),orden=[];
+  for(const x of horas)if(x[4]>0){if(!orden.includes(x[2]))orden.push(x[2]);if(x[0]>=año)tot.set(x[2],(tot.get(x[2])||0)+x[4])}
+  const top=[...tot].sort((a,b)=>b[1]-a[1]).slice(0,CJ.length).map(x=>x[0]);
+  colorJ=new Map(orden.filter(j=>top.includes(j)).map((j,i)=>[j,CJ[i]]));
+}
+function serieH(m,num,f){
+  const ks=Array.from({length:num},(_,i)=>num-1-i),por=ks.map(k=>{const p=new Map();for(const x of entre(m,k,f))p.set(x[2],(p.get(x[2])||0)+x[4]);return new Map([...p].filter(x=>x[1]>=30))});
+  const hay=new Set(por.flatMap(p=>[...p.keys()])),series=[...colorJ].filter(([j])=>hay.has(j)).map(([nombre,color])=>({nombre,color,v:por.map(p=>p.get(nombre)||0)}));
+  const resto=[...hay].filter(j=>!colorJ.has(j));
+  if(resto.length==1)series.push({nombre:resto[0],color:GRIS,v:por.map(p=>p.get(resto[0])||0)});
+  else if(resto.length){const partes=por.map(p=>[...p].filter(([j])=>!colorJ.has(j)).sort((a,b)=>b[1]-a[1]));series.push({nombre:OTROS,color:GRIS,partes,v:partes.map(p=>p.reduce((a,x)=>a+x[1],0))})}
+  return[ks.map(k=>inicioP(m,k)/1000),series];
+}
+// Dibuja las barras y su leyenda; al pasar por un nombre se resalta ese juego en todas.
+function barrasH(g,ley,m,num,f){
+  const[t,s]=serieH(m,num,f);G[g].datos(t,s);poner(ley,s.map(x=>`<span data-j="${esc(x.nombre)}">${pinta(x.color)}${esc(x.nombre)}</span>`).join(""));
+  $(ley).onpointerover=e=>{G[g].sel=e.target.closest("[data-j]")?.dataset.j||null;G[g].pintar()};
+  $(ley).onpointerleave=()=>{G[g].sel=null;G[g].pintar()};
+}
+async function cargarHoras(){
+  try{await leerHoras()}catch(e){poner("oDesde","No se pudieron leer las horas: "+esc(e.message));return}
+  const js=[...new Set(horas.map(x=>x[2]))].sort((a,b)=>a.localeCompare(b)),s=$("oJuego"),v=s.value;
+  poner(s,'<option value="">Todos</option>'+js.map(j=>`<option value="${esc(j)}">${esc(j)}</option>`).join(""));s.value=js.includes(v)?v:"";
+  const f=s.value?horas.filter(x=>x[2]==s.value):horas,num=MODOS[modo][2];
+  poner("oTot",Object.keys(MODOS).map(m=>`<div class="tar"><h2>${MODOS[m][1]}</h2><div class="num">${durar(sumar(entre(m,0,f)))}</div></div>`).join(""));
+  poner("oTit","Horas jugadas "+MODOS[modo][0].toLowerCase());barrasH("gHoras","lHoras",modo,num,f);
+  const c=x=>{const a=sumar(x),j=sumar(x,3);return a<30?"—":durar(a)+(a-j>=60?`<div class="sec">delante ${durar(j)}</div>`:"")};
+  const fj=(s.value?[s.value]:js).map(j=>[j,horas.filter(x=>x[2]==j)]).sort((a,b)=>sumar(b[1])-sumar(a[1]));
+  poner("oPorJuego",tablaDe(["Juego","Hoy","Esta semana","Este mes","Total"],fj.map(([j,x])=>[pinta(colorDe(j))+esc(j),c(entre("d",0,x)),c(entre("s",0,x)),c(entre("m",0,x)),c(x)]),"Todavía no hay horas. Abre un juego y empezarán a contar."));
+  const det=[];for(let k=0;k<num;k++){const x=entre(modo,k,f);if(!x.length)continue;const p=new Map();for(const y of x)p.set(y[2],(p.get(y[2])||0)+y[4]);
+    det.push([esc(etqP(inicioP(modo,k)/1000,1)),durar(sumar(x)),[...p].filter(y=>y[1]>=30).sort((a,b)=>b[1]-a[1]).map(([j,t])=>`${pinta(colorDe(j))}${esc(j)}: ${durar(t)}`).join("<br>")||"—"])}
+  poner("oDetalle",tablaDe([{d:"Día",s:"Semana",m:"Mes"}[modo],"Jugado","Juegos"],det,"Sin horas en este periodo."));
+  poner("oDesde","Cuenta todo el tiempo que el juego está en marcha, también minimizado o de fondo. «Delante» es la parte con su ventana en primer plano. Si tienes dos juegos a la vez, suman los dos. Solo se mide con el programa en marcha"+(horas.length?`; la primera anotación es del ${dia(horas[0][0]/1000)}.`:"."));
+}
+$("oModos").innerHTML=Object.entries(MODOS).map(([k,x])=>`<button data-m="${k}" aria-pressed="${k==modo}">${x[0]}</button>`).join("");
+$("oModos").onclick=e=>{const m=e.target.dataset.m;if(!m)return;modo=m;for(const b of $("oModos").children)b.setAttribute("aria-pressed",b.dataset.m==m);cargarHoras()};
+$("oJuego").onchange=()=>cargarHoras();
+async function cargarResumen(){
+  try{const r=await api("/api/historial?rango=1h&claves=cpu,gpu"),s=k=>r.series[k]||{media:[]};
+    G.gHoraR.datos(Array.from({length:s("cpu").media.length},(_,j)=>r.inicio+j*r.paso),[["cpu","CPU",C1],["gpu","GPU",C2]].map(([k,x,c])=>({nombre:x,color:c,v:s(k).media,max:s(k).maximo})))}catch(e){console.error(e)}
+  try{await leerHoras();barrasH("gHorasR","lHorasR","d",7,horas);
+    poner("rHoras",`<div class="num">${durar(sumar(entre("d",0)))} <small>hoy</small></div>`)}catch(e){poner("rHoras",ND)}
+}
+
+/* ---------- Alarmas ---------- */
+const DIAS=["L","M","X","J","V","S","D"],DIAL=["lunes","martes","miércoles","jueves","viernes","sábado","domingo"];
+const cuando=a=>a.aplazada||a.proxima;
+const reloj=s=>{s=Math.max(0,Math.ceil(s));const p=x=>String(x).padStart(2,"0"),h=Math.floor(s/3600);return(h?h+":":"")+p(Math.floor(s%3600/60))+":"+p(s%60)};
+const fechaA=t=>{const d=new Date(t*1000),k=Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);return(k==0?"hoy":k==1?"mañana":d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"}))+", "+hora(t)};
+$("kDias").innerHTML=DIAS.map((d,i)=>`<label class="dia"><input type="checkbox" value="${i}" aria-label="${DIAL[i]}"><span aria-hidden="true">${d}</span></label>`).join("");
+$("kRapidas").innerHTML=[5,10,15,30,45,60].map(m=>`<button data-m="${m}">${m} min</button>`).join("");
+const alarma=async(d,msg="kErr")=>{try{await api("/api/alarmas",d);$(msg).textContent="";return true}catch(e){$(msg).textContent=e.message}};
+$("kRapidas").onclick=e=>{const m=+e.target.dataset.m;if(m)alarma({accion:"crear",tipo:"cuenta",seg:m*60,nombre:$("kN").value||m+" minutos"},"kMsg")};
+$("kCuenta").onsubmit=async e=>{e.preventDefault();const seg=Math.round(+$("kH").value*3600+ +$("kM").value*60+ +$("kS").value);if(await alarma({accion:"crear",tipo:"cuenta",seg,nombre:$("kN").value},"kMsg"))$("kN").value=""};
+$("kAlarma").onsubmit=async e=>{e.preventDefault();const c=[...$("kDias").querySelectorAll("input")];
+  if(await alarma({accion:"crear",tipo:"alarma",hora:$("kT").value,nombre:$("kAN").value,dias:c.filter(x=>x.checked).map(x=>+x.value)},"kAMsg")){$("kAN").value="";c.forEach(x=>x.checked=false)}};
+$("kProbar").onclick=()=>alarma({accion:"probar"});
+const pulsar=e=>{const b=e.target.closest("button[data-a]");if(b)alarma({accion:b.dataset.a,id:+b.dataset.id,activa:b.dataset.v=="1"})};
+for(const x of["kLCuenta","kLAlarma","sonando"])$(x).onclick=pulsar;
+const bA=(a,ac,t,v="")=>`<button data-a="${ac}" data-id="${a.id}" data-v="${v}" aria-label="${t}: ${esc(a.nombre)}">${t}</button>`;
+pintar.alarmas=()=>{
+  const k=D.alarmas;if(!k){poner("kLCuenta",ND+fallo("alarmas"));return}
+  const de=t=>k.lista.filter(a=>a.tipo==t).reverse(),perd=a=>a.perdida?`<div class="sec">No sonó el ${fecha(a.perdida)}: el panel estaba cerrado o el PC suspendido.</div>`:"";
+  // Los números que corren se escriben aparte para no rehacer los botones cada segundo
+  poner("kLCuenta",de("cuenta").map(a=>`<div class="unidad"><div class="fila"><div><div class="largo">${esc(a.nombre)}</div><div class="num" id="kt${a.id}"></div><div class="sec">${a.aplazada?"Pospuesta":a.proxima?"Termina a las "+hora(a.proxima):a.resta?"En pausa":"Terminada"}. Duración: ${reloj(a.seg)}</div>${perd(a)}</div>
+    <div class="botones" style="margin:0">${a.proxima?bA(a,"pausar","Pausar"):a.resta?bA(a,"reanudar","Seguir"):""}${bA(a,"reiniciar","Reiniciar")}${bA(a,"borrar","Borrar")}</div></div><div class="barra"><i id="kb${a.id}"></i></div></div>`).join("")||'<p class="porque">Ninguna en marcha.</p>');
+  for(const a of de("cuenta")){const q=a.aplazada?a.aplazada-D.ts:a.proxima?a.proxima-D.ts:a.resta||0;$("kt"+a.id).textContent=reloj(q);$("kb"+a.id).style.width=Math.max(0,Math.min(100,100*q/(a.aplazada?300:a.seg)))+"%"}
+  poner("kLAlarma",de("alarma").map(a=>`<div class="unidad"><div class="fila"><div><div class="num"${a.activa||a.aplazada?"":' style="color:var(--tinta2)"'}>${a.hora}</div><div class="largo">${esc(a.nombre)}</div><div class="sec">${a.dias.length==7?"Todos los días":a.dias.length?a.dias.map(d=>DIAL[d]).join(", "):"Una vez"}. ${a.aplazada?"Pospuesta hasta las "+hora(a.aplazada):a.activa&&a.proxima?"Suena "+fechaA(a.proxima):"Desactivada"}</div>${perd(a)}</div>
+    <div class="botones" style="margin:0">${a.activa?bA(a,"activar","Desactivar","0"):bA(a,"activar","Activar","1")}${bA(a,"borrar","Borrar")}</div></div></div>`).join("")||'<p class="porque">Ninguna creada.</p>');
+  if(k.error)$("kErr").textContent=k.error;
+};
+pintar.horas=()=>{if(Date.now()-(pintar.tHoras||0)>30000){pintar.tHoras=Date.now();cargarHoras()}};
+const oidas=new Set();
+function alarmasSonando(){
+  const s=D.alarmas?.sonando||[],p=(D.alarmas?.lista||[]).filter(cuando).length;
+  poner("sonando",s.map(a=>`<div class="suena"><strong>${esc(a.nombre)}</strong><span>${a.tipo=="cuenta"?"Cuenta atrás terminada":"Alarma"}, ${hora(a.desde)}</span>${bA(a,"posponer","Posponer 5 min")}${bA(a,"parar","Parar")}</div>`).join(""));
+  poner("navAlarmas","Alarmas"+(p?` (${p})`:""));
+  const t=s.length?"Alarma: "+s[0].nombre:"Panel del PC";if(document.title!=t)document.title=t;
+  for(const a of s){const k=a.id+"-"+a.desde;if(!oidas.has(k)){oidas.add(k);if(!D.sistema.fondo&&window.Notification?.permission=="granted"&&Date.now()/1000-a.desde<60)try{new Notification(a.nombre,{body:a.tipo=="cuenta"?"Cuenta atrás terminada":"Alarma",tag:"alarma"+k})}catch{}}}
+}
+
+/* ---------- Historial ---------- */
+let rango="1h",tabla=false;
+const HG=[["Uso","%",["cpu","gpu"],["CPU","GPU"],100],["Memoria","%",["ram","vram"],["RAM","VRAM"],100],["Temperatura","°C",["cpu_temp","gpu_temp"],["CPU","GPU"],100],
+["Consumo eléctrico","W",["cpu_w","gpu_w"],["CPU","GPU"]],["Red","Mbps",["bajada","subida"],["Bajada","Subida"]],["Ping","ms",["ping"],["Ping"]],["Pérdida de paquetes","%",["perdida"],["Pérdida"],100],
+["Actividad del disco","MB/s",["disco_r","disco_w"],["Lectura","Escritura"]],["Temperatura del disco","°C",["disco_t"],["Disco"],100]];
+$("hGraf").innerHTML=HG.map((g,i)=>`<div class="tar"><div class="fila"><h2>${g[0]} (${g[1]})</h2><div class="ley" id="hl${i}"></div></div><div class="graf" id="hg${i}"></div><div class="tabla" id="ht${i}" hidden></div></div>`).join("");
+HG.forEach((g,i)=>{G["hg"+i]=new Grafica($("hg"+i),{unidad:g[1],max:g[4],dec:1});if(g[3].length>1)leyenda("hl"+i,g[3])});
+const NR={"1h":"1 hora","24h":"24 horas","7d":"7 días","30d":"30 días"};
+$("hRangos").innerHTML=Object.keys(NR).map(r=>`<button data-r="${r}" aria-pressed="${r==rango}">${NR[r]}</button>`).join("");
+$("hRangos").onclick=e=>{const r=e.target.dataset.r;if(!r)return;rango=r;for(const b of $("hRangos").children)b.setAttribute("aria-pressed",b.dataset.r==r);cargarHistorial()};
+$("hDisco").onchange=()=>cargarHistorial();
+$("hTabla").onclick=()=>{tabla=!tabla;$("hTabla").setAttribute("aria-pressed",tabla);cargarHistorial()};
+async function cargarHistorial(){
+  const d=$("hDisco").value,real=k=>k.startsWith("disco_")?d&&k+":"+d:k,pedido=rango;
+  try{
+    const r=await api(`/api/historial?rango=${rango}&claves=${HG.flatMap(g=>g[2]).map(real).filter(Boolean).join()}`);
+    if(pedido!=rango)return;
+    HG.forEach((g,i)=>{
+      const s=g[2].map((k,j)=>({nombre:g[3][j],color:[C1,C2][j],v:r.series[real(k)]?.media||[],max:r.series[real(k)]?.maximo})),k=s[0].v.length;
+      const t=Array.from({length:k},(_,j)=>r.inicio+j*r.paso);
+      $("hg"+i).hidden=tabla;$("ht"+i).hidden=!tabla;
+      if(tabla){const f=t.map((x,j)=>[x,...s.map(q=>q.v[j])]).filter(x=>x.slice(1).some(v=>v!=null)).reverse();
+        poner("ht"+i,f.length?`<table><tr><th>Hora</th>${g[3].map(x=>`<th>${x}</th>`).join("")}</tr>${f.map(x=>`<tr><td>${fecha(x[0])}</td>${x.slice(1).map(v=>`<td>${v==null?"—":n(v,1)}</td>`).join("")}</tr>`).join("")}</table>`:'<p class="porque">Sin datos en este periodo</p>')}
+      else G["hg"+i].datos(t,s);
+    });
+  }catch(e){console.error(e)}
+}
+
+/* ---------- Avisos ---------- */
+const AJ=[["cpu_temp","Temperatura del procesador","°C o más"],["gpu_temp","Temperatura de la tarjeta gráfica","°C o más"],["ssd_temp","Temperatura de los SSD","°C o más"],["hdd_temp","Temperatura de los discos duros","°C o más"],["disco_libre","Disco casi lleno","% libre o menos"],["conexion","Conexión caída","segundos o más"],["descarga","Descarga terminada","MB o más"]];
+function pintarAjustes(){
+  $("aForm").innerHTML=AJ.map(([k,t,u])=>`<div class="ajuste"><label><input type="checkbox" id="c-${k}" ${ajustes[k].activo?"checked":""}> ${t}</label><span><input type="number" id="v-${k}" value="${ajustes[k].valor}" aria-label="${t}: límite"> <span class="sec">${u}</span></span></div>`).join("")+'<div class="fila" style="margin-top:14px"><button>Guardar</button><span id="aMsg" class="sec" role="status"></span></div>';
+}
+$("aForm").noValidate=true;
+$("aForm").onsubmit=async e=>{e.preventDefault();
+  try{ajustes=await api("/api/ajustes",Object.fromEntries(AJ.map(([k])=>[k,{activo:$("c-"+k).checked,valor:$("v-"+k).value===""?null:Number($("v-"+k).value)}])));$("aMsg").textContent="Guardado"}
+  catch(x){$("aMsg").textContent="No se ha guardado. "+x.message}};
+async function cargarAvisos(){
+  try{const f=await api("/api/avisos");
+    poner("aLista",f.length?`<table><tr><th>Inicio</th><th>Aviso</th><th>Fin</th><th>Estado</th></tr>${f.map(a=>`<tr><td>${fecha(a.inicio)}</td><td>${esc(a.mensaje)}</td><td>${a.fin?fecha(a.fin):"—"}</td><td>${a.estado=="activo"?est("mal","Activo")+(a.quitado?` <button data-m="${a.id}">Mostrar arriba</button>`:""):esc(a.estado[0].toUpperCase()+a.estado.slice(1))}${a.quitado?'<div class="sec">Quitado de arriba</div>':""}</td></tr>`).join("")}</table>`:'<p class="porque">Todavía no ha saltado ningún aviso.</p>')}catch{}
+}
+function pintarPermiso(){
+  if(D?.sistema.fondo){$("aNot").hidden=true;$("aNotTxt").textContent="Activadas. Las muestra el programa, aunque no tengas esta página abierta. Si no las ves durante un juego, puede que Windows las esté silenciando con «No molestar».";return}
+  const p=window.Notification?Notification.permission:"no";
+  $("aNot").hidden=p!="default";
+  $("aNotTxt").textContent=p=="granted"?"Activadas. Llegan mientras esta página esté abierta, aunque esté minimizada.":p=="default"?"Recibe los avisos en Windows aunque estés en otra ventana. La página debe seguir abierta.":p=="denied"?"Bloqueadas en el navegador. Para activarlas, pulsa el icono a la izquierda de la dirección y permite las notificaciones.":"Este navegador no admite notificaciones.";
+}
+$("aNot").onclick=async()=>{await Notification.requestPermission();pintarPermiso()};
+const vistos=new Set();
+async function quitarAviso(e){
+  const b=e.target.closest("button"),q=b?.dataset.q,m=b?.dataset.m;if(!q&&!m)return;
+  const ids=(q||m).split(",").map(Number);b.disabled=true;
+  try{await api("/api/avisos",{ids,quitado:!!q});
+    for(const a of D.avisos)if(ids.includes(a.id))a.quitado=!!q;
+    D.noticias=D.noticias.filter(a=>!ids.includes(a.id));avisosActivos();await cargarAvisos()}
+  catch(x){b.disabled=false;b.textContent="No se pudo, reintentar"}
+}
+for(const x of["avisosActivos","noticias","aLista"])$(x).onclick=quitarAviso;
+function avisosActivos(){
+  if(D.sistema.fondo&&!$("aNotTxt").dataset.f){$("aNotTxt").dataset.f=1;pintarPermiso()}
+  const ver=D.avisos.filter(a=>!a.quitado),btn=a=>`<button data-q="${a.id}" aria-label="Quitar aviso: ${esc(a.mensaje)}">Quitar</button>`;
+  poner("avisosActivos",ver.map(a=>`<div class="aviso"><span>${est("mal","Aviso")} ${esc(a.mensaje)} <span class="sec">desde las ${hora(a.inicio)}</span></span>${btn(a)}</div>`).join("")+(ver.length>1?`<button data-q="${ver.map(a=>a.id).join()}">Quitar todos</button>`:""));
+  poner("noticias",D.noticias.map(a=>`<div class="aviso"><span>${esc(a.mensaje)}</span>${btn(a)}</div>`).join(""));
+  poner("navAvisos","Avisos"+(D.avisos.length?` (${D.avisos.length})`:""));
+  for(const a of[...D.avisos,...D.noticias])if(!vistos.has(a.id)){vistos.add(a.id);
+    if(!a.quitado&&!D.sistema.fondo&&window.Notification?.permission=="granted"&&Date.now()/1000-a.inicio<60)try{new Notification("Panel del PC",{body:a.mensaje,tag:"aviso"+a.id})}catch{}}
+}
+
+/* ---------- Navegación y conexión ---------- */
+function refrescar(){
+  if(!D||document.hidden)return;  // oculta: no se dibuja nada, para no gastar
+  const s=D.sistema;poner("equipo",esc([s.cpu?.replace(/ \d+-Core Processor/,""),s.gpu?.replace("NVIDIA GeForce ","")].filter(Boolean).join(" · ")));
+  try{pintar[seccion]()}catch(e){console.error(e)}
+  plegables();
+}
+function ir(){
+  const k=location.hash.slice(1);seccion=k in pintar&&$("s-"+k)?k:"resumen";
+  for(const s of document.querySelectorAll("main>section"))s.hidden=s.id!="s-"+seccion;
+  for(const a of document.querySelectorAll("nav a"))a.getAttribute("href")=="#"+seccion?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
+  $("pista").hidden=true;refrescar();plegables();
+}
+addEventListener("hashchange",ir);document.addEventListener("visibilitychange",refrescar);
+function estadoCon(c,t){const e=$("conexion");e.className="est "+c;e.textContent=t;document.body.classList.toggle("viejo",c!="bien")}
+function conectar(){
+  const w=new WebSocket(`ws://${location.host}/ws`);
+  w.onopen=async()=>{try{reciente=await api("/api/reciente");ajustes=await api("/api/ajustes");if(!$("aForm").children.length)pintarAjustes()}catch{}};
+  w.onmessage=e=>{const d=JSON.parse(e.data);if(!d.ts)return;D=d;ultimo=Date.now();
+    if(!reciente.length||d.ts>reciente.at(-1)[0]){reciente.push([d.ts,d.cpu.uso,d.gpu.uso,d.ram.pct,d.red.bajada,d.red.subida,d.cpu.temp,d.gpu.temp]);if(reciente.length>120)reciente.shift()}
+    const nf={};for(const j of d.juegos||[]){const f=nf[j.id]=fps[j.id]||[];f.push([d.ts,j.fps,j.ms,j.ms_peor]);if(f.length>120)f.shift()}fps=nf;
+    estadoCon("bien","En directo");avisosActivos();alarmasSonando();refrescar()};
+  w.onclose=()=>{estadoCon("mal","Panel cerrado. Ábrelo desde el menú Inicio");setTimeout(conectar,3000)};
+}
+setInterval(()=>{if(ultimo&&Date.now()-ultimo>6000&&$("conexion").classList.contains("bien"))estadoCon("ojo","Sin datos nuevos")},2000);
+pintarPermiso();ir();conectar();
+</script>
+</body>
+</html>

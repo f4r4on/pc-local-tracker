@@ -1,0 +1,27 @@
+# Panel del PC
+
+Programa para Windows que vigila el PC en tiempo real: procesador, gráfica, memoria, discos, internet, dispositivos, juegos (FPS y horas), descargas y procesos. Recopila los datos en segundo plano y se ve en el navegador, solo desde el propio PC (`127.0.0.1`). Solo lee datos: no cierra programas ni cambia ajustes.
+
+- **Cómo se usa:** [GUIA.md](GUIA.md)
+- **Requisitos:** Windows 10 u 11 de 64 bits. Los datos de la gráfica son para NVIDIA.
+
+## Crear el instalador
+Hace falta Python 3.10 o posterior, de [python.org](https://www.python.org/downloads/), y no tener el programa ya instalado.
+
+1. Abre `iniciar.bat` una vez. Descarga lo necesario y abre el panel. Después, cierra su ventana.
+2. En PowerShell, dentro de esta carpeta:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File instalador\construir.ps1
+   ```
+3. Abre `Instalar Panel del PC.exe`, que aparecerá en esta carpeta.
+
+## Qué hay en cada carpeta
+| Carpeta | Contenido |
+|---|---|
+| `app` | El panel: `servidor.py` (FastAPI), los lectores de datos y `panel.html` |
+| `instalador` | El icono junto al reloj, el instalador y el guion que los crea |
+
+El historial, los programas descargados y el instalador no se guardan en el repositorio.
+
+## Usa
+[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (temperaturas y ventiladores), [PresentMon](https://github.com/GameTechDev/PresentMon) (FPS), [FastAPI](https://fastapi.tiangolo.com/), [psutil](https://github.com/giampaolo/psutil) y, opcionalmente, [PawnIO](https://pawnio.eu).

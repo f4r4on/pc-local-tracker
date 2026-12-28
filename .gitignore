@@ -6,3 +6,4 @@ lhm/
 presentmon/
 __pycache__/
 *.exe
+*.dmg

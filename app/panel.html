@@ -162,8 +162,8 @@ th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--linea)}
       <div class="tar"><h2>Procesador</h2><div id="pCpu"></div></div>
       <div class="tar"><h2>Tarjeta gráfica</h2><div id="pGpu"></div></div>
     </div>
-    <div class="tar"><h2>Uso por núcleo lógico</h2><div class="nucleos" id="pNuc"></div></div>
-    <div class="tar"><h2>Ventiladores y sensores de la placa base</h2><div id="pPlaca"></div></div>
+    <div class="tar"><h2 data-mac="Uso por núcleo">Uso por núcleo lógico</h2><div class="nucleos" id="pNuc"></div></div>
+    <div class="tar"><h2 data-mac="Ventiladores">Ventiladores y sensores de la placa base</h2><div id="pPlaca"></div></div>
   </section>
 
   <section id="s-discos" hidden><div class="rej ancha" id="dLista"></div></section>
@@ -227,7 +227,7 @@ th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--linea)}
       <div class="tar"><h2>Cuentas atrás</h2><div id="kLCuenta"></div></div>
       <div class="tar"><h2>Alarmas</h2><div id="kLAlarma"></div></div>
     </div>
-    <div class="tar"><h2>Sonido</h2><p class="porque">Suena desde el propio panel, aunque el navegador esté cerrado o estés en un juego. El panel tiene que estar en marcha (icono junto al reloj) y el PC encendido, sin suspender. Usa el volumen de Windows y calla solo a los 3 minutos.</p><button id="kProbar" style="margin-top:12px">Probar sonido</button><p class="porque" id="kErr"></p></div>
+    <div class="tar"><h2>Sonido</h2><p class="porque">Suena desde el propio panel, aunque el navegador esté cerrado o estés en un juego. El panel tiene que estar en marcha (<span data-mac="icono de la barra de menús">icono junto al reloj</span>) y el <span data-mac="Mac">PC</span> encendido, sin suspender. Usa el volumen <span data-mac="del Mac">de Windows</span> y calla solo a los 3 minutos.</p><button id="kProbar" style="margin-top:12px">Probar sonido</button><p class="porque" id="kErr"></p></div>
   </section>
 
   <section id="s-descargas" hidden>
@@ -250,7 +250,7 @@ th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--linea)}
   <section id="s-avisos" hidden>
     <div class="rej ancha">
       <div class="tar"><h2>Cuándo avisar</h2><form id="aForm"></form></div>
-      <div class="tar"><h2>Notificaciones de Windows</h2><p class="porque" id="aNotTxt"></p><button id="aNot" style="margin-top:12px">Activar notificaciones</button></div>
+      <div class="tar"><h2 data-mac="Notificaciones de macOS">Notificaciones de Windows</h2><p class="porque" id="aNotTxt"></p><button id="aNot" style="margin-top:12px">Activar notificaciones</button></div>
     </div>
     <div class="tar"><h2>Registro de avisos</h2><p class="porque">Aquí quedan guardados todos, también los que quitas de la parte de arriba.</p><div class="tabla" id="aLista"></div></div>
   </section>
@@ -259,7 +259,9 @@ th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--linea)}
 
 <script>
 "use strict";
+const MAC=/Mac/.test(navigator.platform),EQ=MAC?"Mac":"PC",SO=MAC?"macOS":"Windows";  // la página solo se abre en el propio equipo
 const $=id=>document.getElementById(id);
+if(MAC)for(const e of document.querySelectorAll("[data-mac]"))e.textContent=e.dataset.mac;
 const C1="#338ced",C2="#e24d8b";
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmts={};
@@ -446,10 +448,12 @@ function eLibre(u){
   return{p,c:p<=l?"mal":p<=l+5?"ojo":""};
 }
 const espacio=u=>{
-  const nom=`${esc(u.letra)}:${u.etiqueta?" "+esc(u.etiqueta):""}`;
-  if(!u.total)return`<div class="unidad"><div class="fila"><span>${nom}</span>${ND}</div><p class="porque">Windows no deja leer el espacio: la unidad puede estar bloqueada o recién desconectada.</p></div>`;
+  const nom=MAC?esc(u.etiqueta):`${esc(u.letra)}:${u.etiqueta?" "+esc(u.etiqueta):""}`;
+  if(!u.total)return`<div class="unidad"><div class="fila"><span>${nom}</span>${ND}</div><p class="porque">${SO} no deja leer el espacio: la unidad puede estar bloqueada o recién desconectada.</p></div>`;
   const e=eLibre(u);
   return`<div class="unidad"><div class="fila"><span>${nom}</span><span>${bytes(u.libre)} libres de ${bytes(u.total)}${e.c?" "+est(e.c,e.c=="mal"?"Casi lleno":"Poco espacio"):""}</span></div>${barra(100-e.p,e.c)}</div>`};
+// En un Mac la gráfica usa la misma memoria que el procesador: no hay un total propio.
+const vram=(g,p)=>MAC?["Memoria en uso",g.vram_usada==null?ND:gib(g.vram_usada)+" GB"]:["VRAM",g.vram_total?`${gib(g.vram_usada)} de ${gib(g.vram_total)} GB${p?` (${n(g.vram_pct)} %)`:""}`:ND];
 const fallo=k=>D.errores[k]?`<p class="porque">Motivo: ${esc(D.errores[k])}</p>`:"";
 
 /* ---------- Secciones ---------- */
@@ -458,14 +462,14 @@ const pintar={
     const{cpu:c,gpu:g,ram:r,red:w}=D;
     const anillo=(id,v,color,f,k)=>poner(id,`<svg viewBox="0 0 104 104" role="img" aria-label="${v==null?"No disponible":n(v)+" %"}"><circle cx="52" cy="52" r="46"/>${v>=.5?`<circle class="v" cx="52" cy="52" r="46" pathLength="100" stroke-dasharray="${Math.min(100,v)} 100" transform="rotate(-90 52 52)" style="stroke:${color}"/>`:""}<text x="52" y="61">${v==null?"—":n(v)+" %"}</text></svg><div style="min-width:0;flex:1">${dl(f)}${fallo(k)}</div>`);
     anillo("rCpu",c.uso,C1,[["Temperatura",eTemp(c.temp,"cpu_temp")],["Consumo",con(c.vatios,"W")],["Frecuencia",c.mhz?n(c.mhz/1000,2)+" GHz":ND]],"cpu");
-    anillo("rGpu",g.uso,C2,[["Temperatura",eTemp(g.temp,"gpu_temp")],["Consumo",con(g.vatios,"W")],["VRAM",g.vram_total?`${gib(g.vram_usada)} de ${gib(g.vram_total)} GB`:ND]],"gpu");
+    anillo("rGpu",g.uso,C2,[["Temperatura",eTemp(g.temp,"gpu_temp")],["Consumo",con(g.vatios,"W")],vram(g)],"gpu");
     anillo("rRam",r.pct,C1,[["En uso",r.total?gib(r.usada)+" GB":ND],["Libre",r.total?gib(r.total-r.usada)+" GB":ND],["Total",r.total?gib(r.total)+" GB":ND]],"ram");
     poner("rRedEst",eRed(w));
     poner("rRed",`<div class="dos"><div><div class="num">${red(w.bajada)}</div><div class="sec">Bajada</div></div><div><div class="num">${red(w.subida)}</div><div class="sec">Subida</div></div></div><div class="sec" style="margin-top:10px">Ping: ${w.ping==null?"sin respuesta":w.ping?n(w.ping)+" ms":"menos de 1 ms"}</div>`);
     vivas("gCpu",[1],["CPU"]);vivas("gGpu",[2],["GPU"],[C2]);vivas("gRam",[3],["RAM"]);vivas("gRed",[4,5],["Bajada","Subida"]);vivas("gTmpR",[6,7],["CPU","GPU"]);
     poner("rTemp",dl([["Procesador",eTemp(c.temp,"cpu_temp")],["Tarjeta gráfica",eTemp(g.temp,"gpu_temp")],...D.discos.map(d=>[d.nombre,eTemp(d.temp,cDisco(d))])])+
-      (c.temp==null?`<p class="porque">Procesador: ${esc(D.motivos.placa)}</p>`:"")+
-      (D.discos.some(d=>d.temp==null)?`<p class="porque">Discos: Windows no da la temperatura de ese modelo sin permisos de administrador.</p>`:""));
+      (c.temp==null?`<p class="porque">Procesador: ${esc(D.motivos.cpu)}</p>`:"")+
+      (D.discos.some(d=>d.temp==null)?`<p class="porque">${MAC?"Discos: macOS no ofrece su temperatura a otros programas.":"Discos: Windows no da la temperatura de ese modelo sin permisos de administrador."}</p>`:""));
     poner("rEsp",D.discos.flatMap(d=>d.unidades).sort((a,b)=>a.letra.localeCompare(b.letra)).map(espacio).join("")||`<p class="porque">${D.errores["inventario de discos"]?esc(D.errores["inventario de discos"]):"Buscando discos…"}</p>`);
     const q=(D.procesos?.cpu||[]).slice(0,6),mx=Math.max(1,...q.map(x=>x.cpu));
     poner("rProc",q.map(x=>`<div class="puesto"><div class="fila"><span class="largo">${esc(x.nombre.replace(/\.exe$/i,""))}</span><span>${n(x.cpu,1)} %</span></div>${barra(100*x.cpu/mx)}</div>`).join("")||`<p class="porque">Midiendo…</p>${fallo("procesos")}`);
@@ -476,18 +480,18 @@ const pintar={
   rendimiento(){
     const{cpu:c,gpu:g,placa:p,sistema:s}=D;
     vivas("gUso",[1,2],["CPU","GPU"]);vivas("gTmp",[6,7],["CPU","GPU"]);
-    poner("pCpu",`<div class="sec">${esc(s.cpu||"")}${s.nucleos?`, ${s.nucleos} núcleos y ${s.hilos} hilos`:""}</div>`+dl([["Uso total",con(c.uso,"%")],["Frecuencia media",con(c.mhz,"MHz")],["Temperatura",eTemp(c.temp,"cpu_temp")],["Consumo",con(c.vatios,"W",1)]])+
-      (c.temp==null||c.vatios==null?`<p class="porque">Temperatura y consumo: ${esc(D.motivos.placa)}</p>`:"")+fallo("frecuencia"));
+    poner("pCpu",`<div class="sec">${esc(s.cpu||"")}${s.nucleos?`, ${s.nucleos} núcleos${MAC?"":` y ${s.hilos} hilos`}`:""}</div>`+dl([["Uso total",con(c.uso,"%")],["Frecuencia media",con(c.mhz,"MHz")],["Temperatura",eTemp(c.temp,"cpu_temp")],["Consumo",con(c.vatios,"W",1)]])+
+      (c.temp==null||c.vatios==null?`<p class="porque">Temperatura y consumo: ${esc(D.motivos.cpu)}</p>`:"")+fallo("frecuencia"));
     const v=g.ventiladores||[];
-    poner("pGpu",`<div class="sec">${esc(s.gpu||"")}</div>`+dl([["Uso",con(g.uso,"%")],["VRAM",g.vram_total?`${gib(g.vram_usada)} de ${gib(g.vram_total)} GB (${n(g.vram_pct)} %)`:ND],
-      ["Frecuencia del chip",con(g.mhz,"MHz")],["Frecuencia de la memoria",con(g.mhz_mem,"MHz")],["Temperatura",eTemp(g.temp,"gpu_temp")],
-      ["Punto más caliente",con(g.punto_caliente,"°C")],["Temperatura de la VRAM",con(g.temp_mem,"°C")],
+    poner("pGpu",`<div class="sec">${esc(s.gpu||"")}</div>`+dl([["Uso",con(g.uso,"%")],vram(g,1),
+      ["Frecuencia del chip",con(g.mhz,"MHz")],...(MAC?[]:[["Frecuencia de la memoria",con(g.mhz_mem,"MHz")]]),["Temperatura",eTemp(g.temp,"gpu_temp")],
+      ...(MAC?[]:[["Punto más caliente",con(g.punto_caliente,"°C")],["Temperatura de la VRAM",con(g.temp_mem,"°C")]]),
       ["Consumo",g.vatios==null?ND:`${n(g.vatios)} W${g.vatios_max?` de ${g.vatios_max} W`:""}`],
-      ...(v.length?v.map((x,i)=>[`Ventilador ${i+1}`,x.rpm?n(x.rpm)+" rpm":"Parado"]):[["Ventiladores",g.ventilador_pct==null?ND:g.ventilador_pct?g.ventilador_pct+" %":"Parados"]])])+
-      (g.punto_caliente==null||g.temp_mem==null?`<p class="porque">Punto más caliente y VRAM: ${esc(D.motivos.lhm)}</p>`:"")+fallo("gpu"));
-    poner("pNuc",(c.nucleos||[]).map((u,i)=>`<div><div class="fila"><span class="sec">Hilo ${i+1}</span><span>${n(u)} %</span></div>${barra(u)}<div class="sec">${c.mhz_nucleos?.[i]?n(c.mhz_nucleos[i])+" MHz":ND}</div></div>`).join("")||ND);
+      ...(MAC?[]:v.length?v.map((x,i)=>[`Ventilador ${i+1}`,x.rpm?n(x.rpm)+" rpm":"Parado"]):[["Ventiladores",g.ventilador_pct==null?ND:g.ventilador_pct?g.ventilador_pct+" %":"Parados"]])])+
+      (MAC?`<p class="porque">Comparte la memoria RAM con el procesador.${g.uso==null?" "+esc(D.motivos.cpu):""}</p>`:g.punto_caliente==null||g.temp_mem==null?`<p class="porque">Punto más caliente y VRAM: ${esc(D.motivos.lhm)}</p>`:"")+fallo("gpu"));
+    poner("pNuc",(c.nucleos||[]).map((u,i)=>`<div><div class="fila"><span class="sec">${MAC?"Núcleo":"Hilo"} ${i+1}</span><span>${n(u)} %</span></div>${barra(u)}<div class="sec">${c.mhz_nucleos?.[i]?n(c.mhz_nucleos[i])+" MHz":ND}</div></div>`).join("")||ND);
     const f=[...p.ventiladores.map(x=>[x.nombre,n(x.rpm)+" rpm"]),...p.temps.map(x=>[x.nombre,n(x.temp)+" °C"])];
-    poner("pPlaca",(s.placa?`<div class="sec">${esc(s.placa)}</div>`:"")+(f.length?dl(f)+`<p class="porque">LibreHardwareMonitor no sabe qué mide cada sensor en este modelo de placa, por eso van numerados. Alguna temperatura puede ser de una entrada sin conectar y no ser real; no generan avisos.</p>`:`<p>${ND}</p><p class="porque">${esc(D.motivos.placa)}</p>`));
+    poner("pPlaca",(s.placa?`<div class="sec">${esc(s.placa)}</div>`:"")+(f.length?dl(f)+(MAC?"":`<p class="porque">LibreHardwareMonitor no sabe qué mide cada sensor en este modelo de placa, por eso van numerados. Alguna temperatura puede ser de una entrada sin conectar y no ser real; no generan avisos.</p>`):`<p>${ND}</p><p class="porque">${esc(D.motivos.placa)}</p>`));
   },
   discos(){
     tarjetas("dLista",D.discos.map(d=>{
@@ -498,7 +502,7 @@ const pintar={
       const mb=v=>v==null?ND:n(v,1)+" <small>MB/s</small>";
       return{k:d.id,cab:`<h2>${esc(d.nombre)}</h2><span class="sec">${[d.tipo,d.bus,bytes(d.tam)].filter(Boolean).join(" · ")}</span>`,html:`
       <div class="dos"><div><div class="num">${mb(d.lectura)}</div><div class="sec">Lectura</div></div><div><div class="num">${mb(d.escritura)}</div><div class="sec">Escritura</div></div></div>
-      ${d.unidades.map(espacio).join("")}${dl(f)}${d.temp==null?`<p class="porque">Temperatura: ${D.sistema.admin?"este disco no la comunica.":"este modelo no la da sin permisos de administrador. Prueba a abrir el panel como administrador."}</p>`:""}
+      ${d.unidades.map(espacio).join("")}${dl(f)}${d.temp==null?`<p class="porque">Temperatura: ${MAC?"macOS no la ofrece a otros programas, ni tampoco el desgaste.":D.sistema.admin?"este disco no la comunica.":"este modelo no la da sin permisos de administrador. Prueba a abrir el panel como administrador."}</p>`:""}
       ${d.errores_sin_corregir?`<p class="porque">El disco ha tenido errores que no pudo corregir. Aunque su salud figure como correcta, guarda copia de lo importante.</p>`:""}
       ${!m&&d.horas==null&&!D.sistema.admin?`<p class="porque">Horas de uso y errores: necesitan permisos de administrador.</p>`:""}`}}),
       `<div class="tar">${D.errores["inventario de discos"]||D.errores.discos?ND+`<p class="porque">${esc(D.errores["inventario de discos"]||D.errores.discos)}</p>`:"Buscando discos…"}</div>`);
@@ -520,7 +524,7 @@ const pintar={
   },
   historial(){
     const s=$("hDisco"),k=D.discos.map(d=>d.id).join();
-    if(s._k!==k){s._k=k;const v=s.value;s.innerHTML=D.discos.map(d=>`<option value="${d.id}">${esc(d.nombre)}</option>`).join("");const ini=D.discos.some(d=>d.id==v)?v:D.discos.find(d=>d.unidades.some(u=>u.letra=='C'))?.id;if(ini)s.value=ini;pintar.tHist=0}
+    if(s._k!==k){s._k=k;const v=s.value;s.innerHTML=D.discos.map(d=>`<option value="${d.id}">${esc(d.nombre)}</option>`).join("");const ini=D.discos.some(d=>d.id==v)?v:D.discos.find(d=>d.unidades.some(u=>u.letra=='C'||u.letra=='/'))?.id;if(ini)s.value=ini;pintar.tHist=0}
     if(Date.now()-(pintar.tHist||0)>(rango=="1h"?15000:120000)){pintar.tHist=Date.now();cargarHistorial()}
   },
   avisos(){if(Date.now()-(pintar.tAv||0)>10000){pintar.tAv=Date.now();cargarAvisos()}}
@@ -542,8 +546,8 @@ Object.assign(pintar,{
     const uno=j=>{const p=j.picos;return{k:j.exe,cab:`<h2>${esc(j.nombre)}</h2>${varios?`<span class="sec">${j.principal?"Jugando":"De fondo"}</span>`:""}`,html:`<div class="sec">${esc(j.exe)}, desde las ${hora(j.inicio)}</div>
       <div class="dos"><div><div class="num">${j.fps==null?ND:n(j.fps)+" <small>FPS</small>"}</div><div class="sec">Ahora</div></div><div><div class="num">${j.ms==null?ND:n(j.ms,1)+" <small>ms</small>"}</div><div class="sec">Por fotograma</div></div></div>${j.motivo?`<p class="porque">${esc(j.motivo)}</p>`:""}
       ${j.resumen.media?dl([["FPS medios de la partida",n(j.resumen.media)],["1 % más bajo",n(j.resumen.bajo1)]]):""}
-      <h3 style="margin-top:16px">Picos del PC en esta partida</h3>${Object.keys(p).length?dl([["Procesador",v(p.cpu,"%")],["Temperatura del procesador",v(p.cpu_temp,"°C")],["Tarjeta gráfica",v(p.gpu,"%")],["Temperatura de la gráfica",v(p.gpu_temp,"°C")],["Consumo de la gráfica",v(p.gpu_w,"W")],["VRAM",v(p.vram,"%")],["RAM",v(p.ram,"%")]]):'<p class="porque">Empezarán a contar cuando pases a este juego.</p>'}`}};
-    tarjetas("jAhora",js.map(uno),`<div class="tar"><h2>Ningún juego en marcha</h2><p class="porque">Al abrir uno aparecerán aquí sus FPS y los picos de la partida.${D.sistema.admin?"":" Para medir FPS, abre el panel como administrador."}</p>${fallo("juegos")}${fallo("fps")}</div>`);
+      <h3 style="margin-top:16px">Picos del ${EQ} en esta partida</h3>${Object.keys(p).length?dl([["Procesador",v(p.cpu,"%")],["Temperatura del procesador",v(p.cpu_temp,"°C")],["Tarjeta gráfica",v(p.gpu,"%")],["Temperatura de la gráfica",v(p.gpu_temp,"°C")],["Consumo de la gráfica",v(p.gpu_w,"W")],...(MAC?[]:[["VRAM",v(p.vram,"%")]]),["RAM",v(p.ram,"%")]]):'<p class="porque">Empezarán a contar cuando pases a este juego.</p>'}`}};
+    tarjetas("jAhora",js.map(uno),`<div class="tar"><h2>Ningún juego en marcha</h2><p class="porque">Al abrir uno aparecerán aquí ${MAC?"":"sus FPS y "}los picos de la partida.${D.sistema.admin?"":" Para medir FPS, abre el panel como administrador."}</p>${fallo("juegos")}${fallo("fps")}</div>`);
     poner("jNota",varios?"Los picos y los FPS medios se apuntan solo al juego que tienes delante, para que el de fondo no los mezcle.":"");
     const j=js.find(x=>x.id==jVer)||js.find(x=>x.principal)||js[0];
     $("jGraf").hidden=!j;$("jGraf").style.display=j?"":"none";
@@ -562,8 +566,8 @@ Object.assign(pintar,{
       return{k:d.programa+"/"+d.nombre,cab:`<h2 class="largo">${esc(d.nombre)}</h2><span class="sec">${esc(d.programa)}</span>`,html:`
       <div class="dos"><div><div class="num">${d.mbs==null?(d.estado=="en cola"?'<small>En cola o en pausa</small>':ND):d.estado=="parada"?"<small>Parada</small>":n(d.mbs,1)+" <small>MB/s</small>"}</div><div class="sec">Velocidad</div></div>
       <div><div class="num">${p==null?bytes(d.hecho):n(p,1)+" <small>%</small>"}</div><div class="sec">${p==null?"Descargado":bytes(d.hecho)+" de "+bytes(d.total)}</div></div></div>${p==null?"":barra(p)}
-      ${dl([["Tiempo restante",d.segundos==null?ND:dur(d.segundos)],["Libre en "+d.destino.slice(0,2),d.libre==null?ND:bytes(d.libre)+(d.cabe===false?" "+est("mal","No cabe"):"")]])}${d.motivo?`<p class="porque">${esc(d.motivo)}</p>`:""}`}}),
-      `<div class="tar"><h2>No hay descargas en curso</h2><p class="porque">Vigila los navegadores (carpetas ${w.carpetas.map(c=>esc(c.split("\\").pop())).join(" y ")}), Steam y qBittorrent. Las de Epic, Battle.net, EA, GOG y Ubisoft no se pueden leer.</p></div>`);
+      ${dl([["Tiempo restante",d.segundos==null?ND:dur(d.segundos)],[MAC?"Libre en el disco":"Libre en "+d.destino.slice(0,2),d.libre==null?ND:bytes(d.libre)+(d.cabe===false?" "+est("mal","No cabe"):"")]])}${d.motivo?`<p class="porque">${esc(d.motivo)}</p>`:""}`}}),
+      `<div class="tar"><h2>No hay descargas en curso</h2><p class="porque">Vigila los navegadores (${w.carpetas.length>1?"carpetas":"carpeta"} ${w.carpetas.map(c=>esc({Downloads:"Descargas"}[c.split(/[\\/]/).pop()]||c.split(/[\\/]/).pop())).join(" y ")}), Steam y qBittorrent. Las de Epic, Battle.net, EA, GOG y Ubisoft no se pueden leer.</p></div>`);
     const k=w.lista.length+"|"+(D.noticias.at(-1)?.id||0);if(pintar.kW!==k){pintar.kW=k;cargarDescargas()}
   },
   procesos(){
@@ -572,7 +576,7 @@ Object.assign(pintar,{
     const t=(id,f,c)=>poner(id,`<table><tr><th>Programa</th>${c.map(x=>`<th class="r">${x[0]}</th>`).join("")}</tr>${f.map(x=>`<tr><td class="largo">${nom(x)}</td>${c.map(y=>`<td class="r">${y[1](x)}</td>`).join("")}</tr>`).join("")}</table>`);
     t("oCpu",p.cpu,[["CPU",x=>n(x.cpu,1)+" %"]]);t("oRam",p.ram,[["RAM",x=>bytes(x.ram)]]);
     p.disco.length?t("oDisco",p.disco,[["Lee",x=>n(x.lee,1)+" MB/s"],["Escribe",x=>n(x.escribe,1)+" MB/s"]]):poner("oDisco",'<p class="porque">Ningún programa está usando el disco.</p>');
-    poner("oNota",`${p.total} procesos en total, actualizados cada 3 segundos. Los del mismo programa se suman.${p.disco_real?"":" Sin permisos de administrador, la columna de disco incluye también red y otras transferencias del programa."} Este panel no puede cerrar ninguno.`);
+    poner("oNota",`${p.total} procesos en total, actualizados cada 3 segundos. Los del mismo programa se suman.${p.disco_real?"":" Sin permisos de administrador, la columna de disco incluye también red y otras transferencias del programa."}${MAC?" macOS no da el uso de disco de los procesos del sistema.":""} Este panel no puede cerrar ninguno.`);
   }
 });
 const eRed=w=>w.conectado==null?"Comprobando…":w.conectado?est("bien","Conectado"):est("mal","Sin conexión");
@@ -686,7 +690,7 @@ for(const x of["kLCuenta","kLAlarma","sonando"])$(x).onclick=pulsar;
 const bA=(a,ac,t,v="")=>`<button data-a="${ac}" data-id="${a.id}" data-v="${v}" aria-label="${t}: ${esc(a.nombre)}">${t}</button>`;
 pintar.alarmas=()=>{
   const k=D.alarmas;if(!k){poner("kLCuenta",ND+fallo("alarmas"));return}
-  const de=t=>k.lista.filter(a=>a.tipo==t).reverse(),perd=a=>a.perdida?`<div class="sec">No sonó el ${fecha(a.perdida)}: el panel estaba cerrado o el PC suspendido.</div>`:"";
+  const de=t=>k.lista.filter(a=>a.tipo==t).reverse(),perd=a=>a.perdida?`<div class="sec">No sonó el ${fecha(a.perdida)}: el panel estaba cerrado o el ${EQ} suspendido.</div>`:"";
   // Los números que corren se escriben aparte para no rehacer los botones cada segundo
   poner("kLCuenta",de("cuenta").map(a=>`<div class="unidad"><div class="fila"><div><div class="largo">${esc(a.nombre)}</div><div class="num" id="kt${a.id}"></div><div class="sec">${a.aplazada?"Pospuesta":a.proxima?"Termina a las "+hora(a.proxima):a.resta?"En pausa":"Terminada"}. Duración: ${reloj(a.seg)}</div>${perd(a)}</div>
     <div class="botones" style="margin:0">${a.proxima?bA(a,"pausar","Pausar"):a.resta?bA(a,"reanudar","Seguir"):""}${bA(a,"reiniciar","Reiniciar")}${bA(a,"borrar","Borrar")}</div></div><div class="barra"><i id="kb${a.id}"></i></div></div>`).join("")||'<p class="porque">Ninguna en marcha.</p>');
@@ -747,10 +751,10 @@ async function cargarAvisos(){
     poner("aLista",f.length?`<table><tr><th>Inicio</th><th>Aviso</th><th>Fin</th><th>Estado</th></tr>${f.map(a=>`<tr><td>${fecha(a.inicio)}</td><td>${esc(a.mensaje)}</td><td>${a.fin?fecha(a.fin):"—"}</td><td>${a.estado=="activo"?est("mal","Activo")+(a.quitado?` <button data-m="${a.id}">Mostrar arriba</button>`:""):esc(a.estado[0].toUpperCase()+a.estado.slice(1))}${a.quitado?'<div class="sec">Quitado de arriba</div>':""}</td></tr>`).join("")}</table>`:'<p class="porque">Todavía no ha saltado ningún aviso.</p>')}catch{}
 }
 function pintarPermiso(){
-  if(D?.sistema.fondo){$("aNot").hidden=true;$("aNotTxt").textContent="Activadas. Las muestra el programa, aunque no tengas esta página abierta. Si no las ves durante un juego, puede que Windows las esté silenciando con «No molestar».";return}
+  if(D?.sistema.fondo){$("aNot").hidden=true;$("aNotTxt").textContent=`Activadas. Las muestra el programa, aunque no tengas esta página abierta. Si no las ves durante un juego, puede que ${SO} las esté silenciando con «No molestar».`+(MAC?" Si no llega ninguna, permítelas en Ajustes del Sistema > Notificaciones.":"");return}
   const p=window.Notification?Notification.permission:"no";
   $("aNot").hidden=p!="default";
-  $("aNotTxt").textContent=p=="granted"?"Activadas. Llegan mientras esta página esté abierta, aunque esté minimizada.":p=="default"?"Recibe los avisos en Windows aunque estés en otra ventana. La página debe seguir abierta.":p=="denied"?"Bloqueadas en el navegador. Para activarlas, pulsa el icono a la izquierda de la dirección y permite las notificaciones.":"Este navegador no admite notificaciones.";
+  $("aNotTxt").textContent=p=="granted"?"Activadas. Llegan mientras esta página esté abierta, aunque esté minimizada.":p=="default"?"Recibe los avisos en "+SO+" aunque estés en otra ventana. La página debe seguir abierta.":p=="denied"?"Bloqueadas en el navegador. Para activarlas, pulsa el icono a la izquierda de la dirección y permite las notificaciones.":"Este navegador no admite notificaciones.";
 }
 $("aNot").onclick=async()=>{await Notification.requestPermission();pintarPermiso()};
 const vistos=new Set();
@@ -795,7 +799,7 @@ function conectar(){
     if(!reciente.length||d.ts>reciente.at(-1)[0]){reciente.push([d.ts,d.cpu.uso,d.gpu.uso,d.ram.pct,d.red.bajada,d.red.subida,d.cpu.temp,d.gpu.temp]);if(reciente.length>120)reciente.shift()}
     const nf={};for(const j of d.juegos||[]){const f=nf[j.id]=fps[j.id]||[];f.push([d.ts,j.fps,j.ms,j.ms_peor]);if(f.length>120)f.shift()}fps=nf;
     estadoCon("bien","En directo");avisosActivos();alarmasSonando();refrescar()};
-  w.onclose=()=>{estadoCon("mal","Panel cerrado. Ábrelo desde el menú Inicio");setTimeout(conectar,3000)};
+  w.onclose=()=>{estadoCon("mal",MAC?"Panel cerrado. Ábrelo desde Aplicaciones":"Panel cerrado. Ábrelo desde el menú Inicio");setTimeout(conectar,3000)};
 }
 setInterval(()=>{if(ultimo&&Date.now()-ultimo>6000&&$("conexion").classList.contains("bien"))estadoCon("ojo","Sin datos nuevos")},2000);
 pintarPermiso();ir();conectar();

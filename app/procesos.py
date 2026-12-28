@@ -3,9 +3,14 @@ import collections
 import ctypes as C
 import os
 import struct
+import sys
 import time
 
-_nt = C.WinDLL("ntdll")
+MAC = sys.platform == "darwin"
+if MAC:
+    import mac
+else:
+    _nt = C.WinDLL("ntdll")
 CABECERA = 256
 
 
@@ -13,7 +18,7 @@ class Procesos:
     def __init__(self, admin):
         # Con administrador, Windows da ademas los bytes de disco reales de cada proceso.
         self.completo = admin
-        self.buf = C.create_string_buffer(2 << 20)
+        self.buf = None if MAC else C.create_string_buffer(2 << 20)
         self.antes = None
         self.actuales = {}   # pid -> (nombre, creacion, ram)
         self.top = None
@@ -26,12 +31,12 @@ class Procesos:
                 return r
             self.buf = C.create_string_buffer(max(falta.value, len(self.buf)) + (1 << 19))
 
-    def leer(self):
+    def _windows(self):
         if self.completo and self._pedir(148):
             self.completo = False
         if not self.completo and self._pedir(5):
             raise OSError("Windows no devuelve la lista de procesos")
-        ahora, base, pos, r = time.monotonic(), C.addressof(self.buf), 0, {}
+        base, pos, r = C.addressof(self.buf), 0, {}
         mem = memoryview(self.buf)
         while True:
             sig, hilos, privada = struct.unpack_from("<IIq", mem, pos)
@@ -48,6 +53,11 @@ class Procesos:
             if not sig:
                 break
             pos += sig
+        return r
+
+    def leer(self):
+        r = mac.procesos() if MAC else self._windows()
+        ahora = time.monotonic()
         self.actuales = r
         antes, self.antes = self.antes, (ahora, r)
         if not antes:

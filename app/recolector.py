@@ -10,7 +10,11 @@ import time
 
 import psutil
 
-import windows
+MAC = sys.platform == "darwin"
+if MAC:
+    import mac as windows
+else:
+    import windows
 from alarmas import Alarmas
 from descargas import Descargas
 from dispositivos import Dispositivos, RedLocal
@@ -60,6 +64,7 @@ class Recolector:
         self.admin = windows.es_admin()
         self.pawnio = windows.pawnio_instalado()
         self.sistema = {"admin": self.admin, "pawnio": self.pawnio}
+        self.mac = None   # ultima lectura propia de Mac (GPU y nucleos)
         self.lhm, self.lhm_ts, self.lhm_error, self.proc = [], 0, None, None
         self.inventario, self.particiones, self.numeros = [], [], None
         self.sens_disco, self.espacio = {}, {}
@@ -79,9 +84,10 @@ class Recolector:
         self.velocidad = None  # lo asigna el servidor
         self._io = self._red = None
         self.frec = None
-        self._intentar("frecuencia", self._abrir_frecuencia)
         self.nvml = None
-        self._intentar("gpu", self._abrir_nvml)
+        if not MAC:
+            self._intentar("frecuencia", self._abrir_frecuencia)
+            self._intentar("gpu", self._abrir_nvml)
 
     def _intentar(self, nombre, f, defecto=None):
         try:
@@ -106,7 +112,10 @@ class Recolector:
         self._intentar("juegos", self.juegos.terminar)
         p = self.proc
         if p and p.poll() is None:
-            p.stdin.close()  # el lector termina solo al cerrarse su entrada
+            if MAC:
+                p.terminate()
+            else:
+                p.stdin.close()  # el lector termina solo al cerrarse su entrada
             try:
                 p.wait(3)
             except subprocess.TimeoutExpired:
@@ -157,14 +166,19 @@ class Recolector:
         espera = 10
         while not self.parar.is_set():
             try:
-                self.proc = subprocess.Popen(
-                    [sys.executable, "-E", "-s", os.path.join(AQUI, "lector_lhm.py")], stdin=subprocess.PIPE,
-                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, creationflags=SIN_VENTANA)
+                orden = ([windows.MACMON, "-i", "2000", "pipe", "--soc-info"] if MAC
+                         else [sys.executable, "-E", "-s", os.path.join(AQUI, "lector_lhm.py")])
+                self.proc = subprocess.Popen(orden, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                             stderr=subprocess.DEVNULL, creationflags=0 if MAC else SIN_VENTANA)
                 for linea in self.proc.stdout:
                     try:
                         d = json.loads(linea)
                     except ValueError:
                         continue
+                    if MAC:
+                        d["sensores"], self.mac = windows.leer_macmon(d)
+                        if d.get("soc"):
+                            self.sistema["gpu"] = f"GPU de {d['soc']['gpu_cores']} núcleos" if d["soc"].get("gpu_cores") else None
                     if "error" in d:
                         self.lhm_error = d["error"]
                     else:
@@ -175,7 +189,7 @@ class Recolector:
                 self.lhm_error = str(e)
             if self.parar.is_set():
                 return
-            self.lhm_error = self.lhm_error or "LibreHardwareMonitor se cerró inesperadamente; se reintentará."
+            self.lhm_error = self.lhm_error or f"{'macmon' if MAC else 'LibreHardwareMonitor'} se cerró inesperadamente; se reintentará."
             self.parar.wait(espera)
             espera = min(espera * 2, 600)
 
@@ -188,6 +202,12 @@ class Recolector:
     def _motivo_placa(self):
         if self.lhm_error:
             return self.lhm_error
+        if MAC:
+            if self.mac and self.mac["virtual"]:
+                return "Este Mac es virtual y no tiene sensores."
+            if self.mac and not self.mac["ventiladores"]:
+                return "Este Mac no tiene ventiladores o macOS no ofrece su lectura."
+            return "Los ventiladores están parados." if self.mac else "Esperando la primera lectura de macmon."
         falta = []
         if not self.pawnio:
             falta.append("instalar el controlador PawnIO")
@@ -196,6 +216,11 @@ class Recolector:
         if falta:
             return "Necesita permisos de administrador. Falta " + " y ".join(falta) + " (ver GUIA.md)."
         return "LibreHardwareMonitor no encuentra este sensor en tu placa."
+
+    def _motivo_cpu(self):
+        if MAC and self.mac and not self.mac["virtual"] and not self.lhm_error:
+            return "macmon no encuentra este sensor en tu Mac."
+        return self._motivo_placa()
 
     # ----- cada segundo -----
     def _bucle_principal(self):
@@ -241,8 +266,8 @@ class Recolector:
         self.estado = {
             "ts": ts, "sistema": self.sistema, "cpu": cpu, "ram": ram, "gpu": gpu, "placa": placa,
             "discos": discos, "red": red, "avisos": activos, "errores": dict(self.errores),
-            "motivos": {"placa": self._motivo_placa(),
-                        "lhm": self.lhm_error or "LibreHardwareMonitor no ofrece este sensor."},
+            "motivos": {"placa": self._motivo_placa(), "cpu": self._motivo_cpu(),
+                        "lhm": self.lhm_error or ("macOS no ofrece este sensor." if MAC else "LibreHardwareMonitor no ofrece este sensor.")},
             "velocidad": self.velocidad.estado if self.velocidad else None,
             "juegos": juegos, "alarmas": self._intentar("alarmas", self.alarmas.revisar), "procesos": self.procesos.top, "dispositivos": self.disp.lista, "lan": self.lan.estado,
             "descargas": {"lista": self.descargas.lista, "avisos": self.descargas.avisos,
@@ -253,11 +278,17 @@ class Recolector:
 
     def _cpu(self):
         nucleos = psutil.cpu_percent(percpu=True)
+        uso = round(sum(nucleos) / len(nucleos), 1)
         mhz = self._intentar("frecuencia", self.frec.leer) if self.frec else None
+        if MAC and self.mac and time.monotonic() - self.lhm_ts < 15:
+            propios = self.mac["nucleos"]
+            if propios and all(f for _, f in propios):   # uso y frecuencia del mismo nucleo, de la misma lectura
+                nucleos, f = [u for u, _ in propios], [f for _, f in propios]
+                mhz = [round(sum(f) / len(f)), *f]
         # Sin controlador, LibreHardwareMonitor devuelve 0 en estos sensores: no es una lectura real.
         temp = next((v for _, v in self._sensor("Cpu", "Temperature", "Core (Tctl/Tdie)") if v > 0), None)
         vatios = next((v for _, v in self._sensor("Cpu", "Power", "Package") if v > 0), None)
-        return {"uso": round(sum(nucleos) / len(nucleos), 1), "nucleos": nucleos,
+        return {"uso": uso, "nucleos": nucleos,
                 "mhz": mhz[0] if mhz else None, "mhz_nucleos": mhz[1:] if mhz else None,
                 "temp": temp, "vatios": vatios}
 
@@ -266,6 +297,8 @@ class Recolector:
         return {"usada": m.total - m.available, "total": m.total, "pct": m.percent}
 
     def _gpu(self):
+        if MAC:
+            return dict(self.mac["gpu"]) if self.mac and time.monotonic() - self.lhm_ts < 15 else {}
         n = self.nvml
         if n is None:
             self._abrir_nvml()
@@ -304,8 +337,9 @@ class Recolector:
     # ----- discos -----
     def _discos(self):
         ahora = time.monotonic()
-        io = {int(k[13:]): v for k, v in psutil.disk_io_counters(perdisk=True, nowrap=False).items()
-              if k.startswith("PhysicalDrive")}
+        prefijo = "disk" if MAC else "PhysicalDrive"
+        io = {int(k[len(prefijo):]): v for k, v in psutil.disk_io_counters(perdisk=True, nowrap=False).items()
+              if k.startswith(prefijo) and k[len(prefijo):].isdigit()}
         if self.numeros is not None and set(io) != self.numeros:
             self.pedir_inventario.set()  # se ha conectado o quitado un disco
         self.numeros = set(io)
@@ -329,6 +363,9 @@ class Recolector:
         return lista
 
     def _leer_inventario(self):
+        if MAC:
+            self.inventario, self.particiones = windows.inventario_discos()
+            return
         j = powershell(PS_DISCOS)
         discos = []
         for d in j["discos"]:
@@ -344,7 +381,7 @@ class Recolector:
 
     def _bucle_discos(self):
         def sistema():
-            self.sistema.update(powershell(PS_SISTEMA))
+            self.sistema.update(windows.sistema() if MAC else powershell(PS_SISTEMA))
         self._intentar("sistema", sistema)
         t_inv = t_temp = -1e9
         while not self.parar.is_set():
@@ -361,7 +398,7 @@ class Recolector:
                 espacio = {}
                 for p in self.particiones:
                     try:
-                        u = psutil.disk_usage(p["letra"] + ":\\")
+                        u = psutil.disk_usage(p["letra"] if MAC else p["letra"] + ":\\")
                         espacio[p["letra"]] = {"total": u.total, "libre": u.free}
                     except OSError:
                         pass  # unidad recien quitada o bloqueada: queda como no disponible
@@ -441,7 +478,7 @@ class Avisos:
                     pct = 100 * u["libre"] / u["total"]
                     casos[f"libre:{d['id']}:{u['letra']}"] = (
                         pct <= aj["disco_libre"]["valor"], 10,
-                        f"Disco {u['letra']}: casi lleno, queda un {pct:.1f} % ({u['libre'] / 1e9:.0f} GB)".replace(".", ","))
+                        f"Disco {u['etiqueta'] if MAC else u['letra'] + ':'} casi lleno, queda un {pct:.1f} % ({u['libre'] / 1e9:.0f} GB)".replace(".", ","))
         if aj["conexion"]["activo"] and red.get("conectado") is not None:
             casos["conexion"] = (not red["conectado"] and red["caida_seg"] >= aj["conexion"]["valor"], 0,
                                  "Conexión a internet caída")

@@ -2,10 +2,16 @@
 import json
 import os
 import re
+import sys
 import threading
 import time
-import winsound
 from datetime import datetime, timedelta
+
+MAC = sys.platform == "darwin"
+if MAC:
+    import mac
+else:
+    import winsound
 
 SONIDO = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "Media", "Alarm01.wav")
 TARDE = 300        # si se paso hace mas de esto (panel cerrado, PC suspendido), se anota pero no suena
@@ -28,7 +34,15 @@ class Alarmas:
         self.h, self.lock = historial, threading.RLock()
         self.lista = {a["id"]: a for a in historial.alarmas()}
         self.sonando, self.callar, self.error = {}, None, None
-        self._sonar = sonar or self._winsound
+        self.altavoz = mac.Sonido() if MAC else None
+        self._sonar = sonar or (self._afplay if MAC else self._winsound)
+
+    def _afplay(self, modo):
+        try:
+            self.altavoz(modo)
+            self.error = None
+        except OSError as e:
+            self.error = f"El Mac no pudo reproducir el sonido: {e}"
 
     def _winsound(self, modo):
         try:
@@ -59,7 +73,7 @@ class Alarmas:
                     que = "Alarma" if a["tipo"] == "alarma" else "Cuenta atrás"
                     if ahora - t > TARDE:
                         a["perdida"] = t
-                        self.h.anotar_suceso("alarma", f"{que} «{a['nombre']}» no sonó: el panel estaba cerrado o el PC suspendido")
+                        self.h.anotar_suceso("alarma", f"{que} «{a['nombre']}» no sonó: el panel estaba cerrado o el {'Mac' if MAC else 'PC'} suspendido")
                     else:
                         self.h.anotar_suceso("alarma", f"{que}: {a['nombre']}")
                         self.sonando[a["id"]] = {"id": a["id"], "nombre": a["nombre"], "tipo": a["tipo"], "desde": int(ahora)}

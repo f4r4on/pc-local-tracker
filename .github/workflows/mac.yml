@@ -1,0 +1,33 @@
+# Crea y prueba la app de Mac en un Mac de GitHub. Solo se lanza al subir cambios a la rama «mac» o a mano.
+name: Mac
+on:
+  push:
+    branches: [mac]
+  workflow_dispatch:
+permissions:
+  contents: write   # para dejar el resultado en la rama mac-resultado
+concurrency: {group: mac, cancel-in-progress: true}
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Crear, instalar y probar
+        run: |
+          mkdir ../res
+          set -o pipefail
+          {
+            bash instalador/mac/construir.sh &&
+            hdiutil attach -quiet -mountpoint /tmp/dmg "PC Local Tracker para Mac.dmg" && ls -la /tmp/dmg &&
+            cp -R "/tmp/dmg/PC Local Tracker.app" /Applications/ && hdiutil detach -quiet /tmp/dmg &&
+            { grep -rlaE "/Users/runner|/private/var/folders" "/Applications/PC Local Tracker.app" | head; true; } &&
+            python3 -m venv ../v && ../v/bin/pip install -q playwright websockets &&
+            ../v/bin/python instalador/mac/prueba.py ../res
+          } 2>&1 | tee ../res/registro.txt
+      - name: Guardar el resultado
+        if: always()
+        run: |
+          cp *.dmg ../res/ 2>/dev/null || true
+          cd ../res && git init -q -b mac-resultado && git add . && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Resultado de la prueba en Mac"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mac-resultado

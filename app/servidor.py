@@ -18,6 +18,7 @@ from historial import RANGOS, Historial
 from recolector import Recolector
 from velocidad import TestVelocidad
 
+MAC = sys.platform == "darwin"
 AQUI = os.path.dirname(os.path.abspath(__file__))
 PUERTO = int(os.environ.get("PANEL_PUERTO", "8765"))
 DATOS = os.environ.get("PANEL_DATOS", os.path.join(os.path.dirname(AQUI), "datos"))
@@ -230,7 +231,6 @@ def guardar_ajustes(nuevos: dict):
         raise HTTPException(400, str(e))
 
 
-@ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_uint)
 def _al_cerrar_ventana(evento):
     """Cerrar la ventana negra (o apagar el PC): guarda lo pendiente y detiene los lectores."""
     if evento in (2, 5, 6) and recolector:
@@ -273,6 +273,8 @@ if __name__ == "__main__":
         webbrowser.open(URL)
         sys.exit(0)
     print(f"Panel en marcha: {URL}\nDeja esta ventana abierta (puedes minimizarla). Para cerrar el panel, ciérrala.")
-    ctypes.windll.kernel32.SetConsoleCtrlHandler(_al_cerrar_ventana, 1)
+    if not MAC:
+        al_cerrar = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_uint)(_al_cerrar_ventana)   # debe seguir viva
+        ctypes.windll.kernel32.SetConsoleCtrlHandler(al_cerrar, 1)
     uvicorn.run(app, host="127.0.0.1", port=PUERTO, log_level="warning", access_log=False,
                 timeout_graceful_shutdown=2)

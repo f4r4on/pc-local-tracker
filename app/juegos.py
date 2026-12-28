@@ -5,11 +5,17 @@ import ctypes as C
 import os
 import re
 import subprocess
+import sys
 import threading
 import time
-import winreg
 
 import psutil
+
+MAC = sys.platform == "darwin"
+if MAC:
+    import mac
+else:
+    import winreg
 
 SIN_VENTANA = 0x08000000
 PRESENTMON = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "presentmon", "PresentMon.exe")
@@ -21,8 +27,11 @@ VDF = re.compile(r'"([^"]+)"\s+"([^"]*)"')
 
 def bibliotecas_steam():
     try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as k:
-            raiz = os.path.normpath(winreg.QueryValueEx(k, "SteamPath")[0])
+        if MAC:
+            raiz = mac.STEAM
+        else:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as k:
+                raiz = os.path.normpath(winreg.QueryValueEx(k, "SteamPath")[0])
         with open(os.path.join(raiz, "steamapps", "libraryfolders.vdf"), encoding="utf-8") as f:
             rutas = [v.replace("\\\\", "\\") for c, v in VDF.findall(f.read()) if c == "path"]
         return raiz, [os.path.join(r, "steamapps") for r in rutas or [raiz]]
@@ -41,6 +50,8 @@ def leer_manifiesto(ruta):
 def _juegos_windows():
     """Ejecutables que la barra de juegos de Windows reconoce como juego."""
     r = set()
+    if MAC:
+        return r   # en Mac lo dice cada programa: ver mac.es_app_de_juego
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"System\GameConfigStore\Children") as raiz:
             for i in range(winreg.QueryInfoKey(raiz)[0]):
@@ -55,6 +66,8 @@ def _juegos_windows():
 
 
 def _descripcion(exe):
+    if MAC:
+        return mac.descripcion(exe)
     v = C.WinDLL("version")
     n = v.GetFileVersionInfoSizeW(exe, None)
     if n:
@@ -160,15 +173,15 @@ class Juegos:
         self.lock = threading.RLock()
 
     def _es_juego(self, exe):
-        e = exe.lower()
-        if os.path.basename(e) in self.h.juegos_extra:
+        e = exe.lower().replace("/", "\\")
+        if e.rsplit("\\", 1)[-1] in self.h.juegos_extra:
             return True
-        if any(x in e for x in NO_JUEGOS) or NO_EXE.search(os.path.basename(e)):
+        if any(x in e for x in NO_JUEGOS) or NO_EXE.search(e.rsplit("\\", 1)[-1]):
             return False
-        return "\\steamapps\\common\\" in e or e in self.conocidos
+        return "\\steamapps\\common\\" in e or e in self.conocidos or MAC and mac.es_app_de_juego(exe)
 
     def _nombre(self, exe):
-        m = re.search(r"^(.*\\steamapps)\\common\\([^\\]+)\\", exe, re.I)
+        m = re.search(r"^(.*[\\/]steamapps)[\\/]common[\\/]([^\\/]+)[\\/]", exe, re.I)
         if m:
             for f in os.listdir(m.group(1)):
                 if f.startswith("appmanifest_"):
@@ -209,8 +222,8 @@ class Juegos:
     @staticmethod
     def _grupo(exe):
         e = exe.lower()
-        m = re.match(r".*\\steamapps\\common\\[^\\]+", e)
-        return m.group(0) if m else e
+        m = re.match(r".*[\\/]steamapps[\\/]common[\\/][^\\/]+", e)
+        return m.group(0) if m else MAC and mac.app_de(e) or e
 
     def _empezar(self, g, k):
         exe = self.rutas[k]
@@ -219,7 +232,7 @@ class Juegos:
         with self.lock:
             if self.cerrado:
                 return
-            if self.admin and os.path.exists(PRESENTMON):
+            if self.admin and not MAC and os.path.exists(PRESENTMON):
                 usadas = {x["medidor"].sesion for x in self.partidas.values() if x["medidor"]}
                 sesion = next(s for s in (f"PanelPC{i}" for i in range(1, MAXIMO + 1)) if s not in usadas)
                 try:
@@ -258,9 +271,13 @@ class Juegos:
     def _elegir_principal(self):
         """El juego que tienes delante o, si estas en otra ventana, el ultimo que tuviste.
         Devuelve el que esta delante ahora mismo, o None."""
-        pid = C.c_ulong()
-        C.windll.user32.GetWindowThreadProcessId(C.c_void_p(C.windll.user32.GetForegroundWindow()), C.byref(pid))
-        exe = next((v for k, v in list(self.rutas.items()) if k[0] == pid.value), None)
+        if MAC:
+            pid = mac.pid_delante() if self.partidas else None
+        else:
+            p = C.c_ulong()
+            C.windll.user32.GetWindowThreadProcessId(C.c_void_p(C.windll.user32.GetForegroundWindow()), C.byref(p))
+            pid = p.value
+        exe = next((v for k, v in list(self.rutas.items()) if k[0] == pid), None)
         if exe and self._grupo(exe) in self.partidas:
             self.principal = self._grupo(exe)
             return self.principal
@@ -293,7 +310,9 @@ class Juegos:
         p["reciente"].append([round(time.time(), 1), *(f or (None, None, None))])
         motivo = None
         if not f:
-            if not self.admin:
+            if MAC:
+                motivo = "macOS no deja que otro programa mida los FPS de un juego."
+            elif not self.admin:
                 motivo = "Medir FPS necesita permisos de administrador. Abre el panel como administrador."
             elif not os.path.exists(PRESENTMON):
                 motivo = "Falta PresentMon. Vuelve a instalar el panel."

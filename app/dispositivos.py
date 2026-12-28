@@ -5,6 +5,7 @@ import ipaddress
 import re
 import socket
 import struct
+import sys
 import threading
 import time
 import uuid
@@ -12,9 +13,12 @@ from ctypes import wintypes as W
 
 import psutil
 
-import windows
-
-_cm = C.WinDLL("cfgmgr32")
+MAC = sys.platform == "darwin"
+if MAC:
+    import mac as windows
+else:
+    import windows
+    _cm = C.WinDLL("cfgmgr32")
 
 
 class _Clave(C.Structure):
@@ -68,6 +72,8 @@ class Dispositivos:
         self.nombres, self.hid = {}, {}
         self.antes = None
         self.lista = []
+        if MAC:
+            self.leer = windows.Conectados().leer
 
     def _nombre(self, id_, *claves):
         if id_ not in self.nombres:
@@ -124,10 +130,12 @@ class Dispositivos:
 
 # ---------- Red local ----------
 
-_ip = C.WinDLL("iphlpapi")
+_ip = None if MAC else C.WinDLL("iphlpapi")
 
 
 def _tabla_arp():
+    if MAC:
+        return windows.tabla_arp()
     tam = W.ULONG(0)
     _ip.GetIpNetTable(None, C.byref(tam), 0)
     buf = C.create_string_buffer(tam.value + 512)
@@ -182,7 +190,7 @@ class RedLocal:
                         return None
                 nombres = dict(zip(vivos, grupo.map(nombre, vivos)))
             equipos = [{"ip": i, "mac": arp.get(i), "nombre": nombres[i], "responde": responde[i],
-                        "papel": "Este PC" if i == d.address else "Router" if i == router else None,
+                        "papel": ("Este Mac" if MAC else "Este PC") if i == d.address else "Router" if i == router else None,
                         "mac_privada": bool(arp.get(i) and int(arp[i][:2], 16) & 2)} for i in vivos]
             self.estado = {"buscando": False, "ts": int(time.time()), "red": str(red), "equipos": equipos, "error": None}
         except Exception as e:

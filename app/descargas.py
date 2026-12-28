@@ -7,21 +7,31 @@ import configparser
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
-import winreg
 
 import psutil
 
 from juegos import bibliotecas_steam, leer_manifiesto
 
+MAC = sys.platform == "darwin"
+if MAC:
+    import mac
+else:
+    import winreg
+
 PARCIALES = {".part": "Firefox", ".crdownload": "Chrome o Edge", ".opdownload": "Opera", ".partial": "Navegador",
              ".!qb": "qBittorrent", ".!ut": "BitTorrent", ".bc!": "BitComet"}
+if MAC:
+    PARCIALES[".download"] = "Safari"
 RITMO = re.compile(r"^\[(.+?)\] Current download rate: ([\d.]+) Mbps", re.M)
 
 
 def carpetas():
+    if MAC:
+        return mac.carpetas_descargas()
     r = []
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
                         r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k:
@@ -64,7 +74,7 @@ class Descargas:
                 self.errores[nombre] = str(e)
                 # Una lectura fallida no significa que la descarga haya terminado
                 r.update({k: v for k, v in self.vistas.items() if v["fuente"] == nombre})
-        if nombres_procesos & {"bittorrent.exe", "utorrent.exe"}:
+        if nombres_procesos & {"bittorrent.exe", "utorrent.exe", "bittorrent", "utorrent"}:
             avisos.append("BitTorrent no ofrece sus datos a otros programas; sus descargas no se pueden mostrar.")
         for k, v in self.vistas.items():
             if k not in r:
@@ -76,7 +86,7 @@ class Descargas:
     def _completar(self, v):
         vel, total, hecho = v.get("mbs"), v.get("total"), v["hecho"]
         try:
-            libre = psutil.disk_usage(os.path.splitdrive(v["destino"])[0] + "\\").free
+            libre = psutil.disk_usage(v["destino"] if MAC else os.path.splitdrive(v["destino"])[0] + "\\").free
         except OSError:
             libre = None
         falta = max(0, total - hecho) if total else None
@@ -115,15 +125,24 @@ class Descargas:
     def _navegadores(self):
         r = {}
         for c in self.carpetas:
-            with os.scandir(c) as it:
-                parciales = [e for e in it if os.path.splitext(e.name)[1].lower() in PARCIALES]
+            try:
+                with os.scandir(c) as it:
+                    parciales = [e for e in it if os.path.splitext(e.name)[1].lower() in PARCIALES]
+            except PermissionError:
+                if not MAC:
+                    raise
+                raise OSError("macOS no deja ver la carpeta Descargas. Permítelo en Ajustes del Sistema > "
+                              "Privacidad y seguridad > Archivos y carpetas > PC Local Tracker.") from None
             for e in parciales:
-                try:
-                    s = os.stat(e.path)  # stat directo: el listado da tamanos atrasados
-                except OSError:
-                    continue
                 nombre, ext = os.path.splitext(e.name)
-                programa = PARCIALES[ext.lower()]
+                programa, total = PARCIALES[ext.lower()], None
+                try:
+                    if programa == "Safari":
+                        nombre, s, total = mac.descarga_safari(e.path)
+                    else:
+                        s = os.stat(e.path)  # stat directo: el listado da tamanos atrasados
+                except (OSError, ValueError):
+                    continue
                 if programa == "Firefox":
                     # nombre.AbCd1234.ext.part; al lado hay un archivo vacio con el nombre definitivo
                     limpio = re.sub(r"\.[\w-]{8}(?=(\.\w+)?$)", "", nombre)
@@ -134,9 +153,9 @@ class Descargas:
                 clave = ("a", s.st_ino)
                 parada = time.time() - s.st_mtime > 30
                 r[clave] = {"fuente": "carpetas", "nombre": nombre, "programa": programa, "destino": c,
-                            "hecho": s.st_size, "total": None, "mbs": self._velocidad(clave, s.st_size),
+                            "hecho": s.st_size, "total": total, "mbs": self._velocidad(clave, s.st_size),
                             "estado": "parada" if parada else "bajando",
-                            "motivo": "El navegador no comunica el tamaño total a otros programas."}
+                            "motivo": None if total else "El navegador no comunica el tamaño total a otros programas."}
         return r
 
     def _steam(self):
@@ -181,10 +200,10 @@ class Descargas:
         return None
 
     def _qbittorrent(self, procesos, avisos):
-        if "qbittorrent.exe" not in procesos:
+        if not procesos & {"qbittorrent.exe", "qbittorrent"}:
             return {}
         ini = configparser.RawConfigParser(strict=False)
-        ini.read(os.path.join(os.environ["APPDATA"], "qBittorrent", "qBittorrent.ini"), encoding="utf-8")
+        ini.read(os.path.join(os.path.join(mac.CASA, ".config") if MAC else os.environ["APPDATA"], "qBittorrent", "qBittorrent.ini"), encoding="utf-8")
         pref = ini["Preferences"] if "Preferences" in ini else {}
         if str(pref.get(r"WebUI\Enabled", "false")).lower() != "true":
             avisos.append("qBittorrent está abierto, pero su interfaz web está desactivada y no se pueden ver sus descargas. Cómo activarla: GUIA.md.")

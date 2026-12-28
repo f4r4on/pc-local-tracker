@@ -1,0 +1,11 @@
+PC LOCAL TRACKER PARA MAC (chip Apple: M1 o posterior)
+
+1. Arrastra "PC Local Tracker" a la carpeta Aplicaciones.
+2. Ábrela desde Aplicaciones. macOS dirá que no puede verificarla,
+   porque no lleva la firma de pago de Apple. Cierra ese aviso
+   sin moverla a la papelera.
+3. Ve a Ajustes del Sistema > Privacidad y seguridad, baja hasta
+   el final y pulsa "Abrir igualmente". Solo hace falta esta vez.
+
+Verás un icono con forma de latido en la barra de menús.
+Desde ahí se abre el panel.

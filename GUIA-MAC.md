@@ -47,4 +47,7 @@ No necesita contraseña de administrador.
 - **Actualizar:** sal del programa y arrastra la app nueva encima. El historial se conserva.
 - **Desinstalar:** quita «Iniciar con el Mac» en el menú, sal y arrastra la app a la papelera. Para borrar también el historial, borra esa carpeta.
 
+## Licencias
+La app incluye macmon, Python y otros programas libres. Sus licencias están en la carpeta **Licencias** del archivo `.dmg`.
+
 Lo demás (alarmas, avisos, horas de juego, tarjetas) funciona como en la [guía de Windows](GUIA.md).

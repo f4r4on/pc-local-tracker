@@ -148,7 +148,7 @@ static class Instalador
     // Borra solo lo que instala este programa, salvo el desinstalador en marcha.
     static void BorrarPrograma()
     {
-        foreach (var d in new[] { "python", "app", "lhm", "presentmon" })
+        foreach (var d in new[] { "python", "app", "lhm", "presentmon", "licencias" })
         {
             string r = Path.Combine(Destino, d);
             if (Directory.Exists(r)) Directory.Delete(r, true);

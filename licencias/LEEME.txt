@@ -1,0 +1,60 @@
+PROGRAMAS DE OTROS AUTORES QUE USA PC LOCAL TRACKER
+
+Se incluyen sin modificar, tal como los publican sus autores. El texto
+completo de cada licencia está en esta carpeta.
+
+
+WINDOWS
+
+LibreHardwareMonitor 0.9.6 - temperaturas, ventiladores y consumo
+  Licencia: MPL 2.0
+  Código:   https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+            (versión 3d331e3370efb858411f19511373eff65a218701)
+  Incluye estos componentes:
+  - Módulos PawnIO 0.1.6 (LGPL 2.1)
+      https://github.com/namazso/PawnIO.Modules/tree/0.1.6
+  - BlackSharp.Core 1.0.7 (MPL 2.0)
+      https://github.com/Blacktempel/BlackSharp
+  - DiskInfoToolkit 1.1.2 (MPL 2.0)
+      https://github.com/Blacktempel/DiskInfoToolkit
+  - RAMSPDToolkit-NDD 1.4.2 (MPL 2.0)
+      https://github.com/Blacktempel/RAMSPDToolkit
+  - HidSharp 2.6.4 (Apache 2.0)
+      https://software.seekye.com/hidsharp
+  - Aga.Controls (BSD)
+  - OxyPlot 2.2.0 (MIT)
+      https://github.com/oxyplot/oxyplot
+  - TaskScheduler 2.12.2 (MIT)
+      https://github.com/dahall/taskscheduler
+  - Bibliotecas .NET de Microsoft, archivos System.* y Microsoft.Bcl.* (MIT)
+      https://github.com/dotnet/runtime
+
+PresentMon 2.6.1 - FPS de los juegos
+  Licencia: MIT
+  Código:   https://github.com/GameTechDev/PresentMon
+
+nvidia-ml-py - datos de las gráficas NVIDIA
+  Licencia: BSD
+
+Python 3 - hace funcionar el panel
+  Licencia: PSF. El texto está en la carpeta "python", en LICENSE.txt
+  Código:   https://www.python.org
+
+
+MAC
+
+macmon 0.12.3 - temperaturas, ventiladores y consumo
+  Licencia: MIT
+  Código:   https://github.com/vladkens/macmon
+
+Python 3.13, preparado por python-build-standalone
+  Licencia: PSF. Las bibliotecas que lleva dentro tienen la suya:
+  son los archivos "Python (...)"
+  Código:   https://github.com/astral-sh/python-build-standalone
+
+
+WINDOWS Y MAC
+
+Los paquetes de Python (FastAPI, Starlette, Uvicorn, websockets, psutil,
+Pydantic y otros) llevan su licencia dentro de "site-packages", en la
+carpeta de cada uno que termina en ".dist-info".

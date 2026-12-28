@@ -42,6 +42,8 @@ try {
     Copy-Carpeta "$raiz\.venv\Lib\site-packages" "$prog\python\Lib\site-packages" @('/XD', 'pip', 'pip-*', '__pycache__')
     foreach ($d in 'app', 'lhm', 'presentmon') { Copy-Carpeta "$raiz\$d" "$prog\$d" @('/XD', '__pycache__') }
     Copy-Item "$raiz\GUIA.md" $prog
+    Copy-Carpeta "$raiz\licencias\windows" "$prog\licencias" @()
+    Copy-Item "$raiz\licencias\LEEME.txt" "$prog\licencias"
     # -s: sin él, los .pyc guardarían la carpeta (y el nombre de usuario) de quien lo compila
     & "$py\python.exe" -m compileall -q -j 4 -s "$prog" --invalidation-mode unchecked-hash "$prog\app" "$prog\python\Lib" | Out-Null
     if (-not (Get-ChildItem "$prog\app\__pycache__\recolector*.pyc")) { throw 'No se pudo preparar el código.' }

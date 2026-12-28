@@ -73,5 +73,8 @@ De los navegadores se vigilan las carpetas Descargas y Escritorio. No se lee su 
 - "Conectado" en audio significa que Windows lo tiene disponible. Unos auriculares inalámbricos apagados pueden seguir saliendo si su receptor está enchufado.
 - La búsqueda de equipos en tu red solo se hace cuando pulsas el botón.
 
+## Licencias
+El programa incluye LibreHardwareMonitor, PresentMon y otros programas libres. Sus licencias están en `C:\Program Files\PC Local Tracker\licencias`.
+
 ## Para quien quiera cambiar el código
 El código está en `app` e `instalador`. `instalador\construir.ps1` vuelve a crear el instalador; necesita la carpeta `.venv`, que prepara `iniciar.bat`. Con el programa instalado, `iniciar.bat` solo abre el panel instalado.

@@ -3,3 +3,5 @@
 *.ps1 text eol=crlf
 *.sh text eol=lf
 *.swift text eol=lf
+licencias/windows/* -text
+licencias/mac/* -text

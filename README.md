@@ -30,9 +30,10 @@ Crea `PC Local Tracker para Mac.dmg`. También lo hace GitHub al subir cambios a
 | Carpeta | Contenido |
 |---|---|
 | `app` | El panel: `servidor.py` (FastAPI), los lectores de datos (`windows.py` y `mac.py`) y `panel.html` |
+| `licencias` | Los textos de licencia de los programas de otros autores que se incluyen |
 | `instalador` | El icono junto al reloj, el instalador y el guion que los crea. En `mac`, lo mismo para Mac |
 
 El historial, los programas descargados y el instalador no se guardan en el repositorio.
 
 ## Usa
-[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (temperaturas y ventiladores en Windows), [macmon](https://github.com/vladkens/macmon) (lo mismo en Mac), [PresentMon](https://github.com/GameTechDev/PresentMon) (FPS), [FastAPI](https://fastapi.tiangolo.com/), [psutil](https://github.com/giampaolo/psutil) y, opcionalmente, [PawnIO](https://pawnio.eu).
+[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (temperaturas y ventiladores en Windows), [macmon](https://github.com/vladkens/macmon) (lo mismo en Mac), [PresentMon](https://github.com/GameTechDev/PresentMon) (FPS), [FastAPI](https://fastapi.tiangolo.com/), [psutil](https://github.com/giampaolo/psutil) y, opcionalmente, [PawnIO](https://pawnio.eu). Las licencias están en la carpeta [licencias](licencias/LEEME.txt).

@@ -219,6 +219,8 @@ print("== salir")
 print(sh("osascript -e 'tell application \"PC Local Tracker\" to quit'", 30))
 time.sleep(3)
 comprobar("no queda nada abierto", not sh("pgrep -fl 'PC Local Tracker.app|macmon'"), sh("pgrep -fl 'PC Local Tracker.app|macmon'"))
+lic = sh(f"ls '{APP}/Contents/Resources/licencias'")
+comprobar("licencias incluidas", all(x in lic for x in ("LEEME.txt", "macmon.txt", "Python.txt", "openssl")), lic)
 comprobar("la firma sigue intacta", not sh(f"codesign --verify --deep --strict '{APP}'"))
 comprobar("historial sano", sh(f"sqlite3 '{DATOS}/historial.db' 'PRAGMA integrity_check'") == "ok")
 for r in ("panel.log", "programa.log"):

@@ -78,7 +78,7 @@ comprobar("el panel responde", esperar(lambda: api("/api/salud"), 60), f"{time.t
 sh(f"screencapture -x '{SALIDA}/pregunta.png'")
 print("pulsar «Sí»:", pulsar("Sí, iniciar con el Mac"))
 time.sleep(3)
-print("ítems de inicio:", sh("sfltool dumpbtm | grep -i -B3 -A9 'pc-local-tracker' | head -30"))
+print("ítems de inicio:", sh("launchctl print gui/$(id -u) | grep -i pc-local"), "|", sh("sudo -n sfltool dumpbtm | grep -i -A6 'Name: *PC Local' | head -12", 20))
 
 print("== juego y descargas de mentira")
 J = "/Applications/Juego Prueba.app/Contents"
@@ -126,7 +126,8 @@ comprobar("temperatura no inventada en un Mac virtual", e["cpu"]["temp"] is None
 comprobar("memoria", 0 < e["ram"]["pct"] < 100, e["ram"])
 comprobar("discos con unidades", any(u["libre"] for d in e["discos"] for u in d["unidades"]), e["discos"])
 comprobar("lectura y escritura", any((d["escritura"] or 0) > 0 for d in e["discos"]))
-comprobar("red", e["red"]["adaptador"] and e["red"]["bajada"] is not None, e["red"])
+comprobar("red y ping", e["red"]["adaptador"] and e["red"]["bajada"] is not None and e["red"]["ping"] is not None, e["red"])
+print("ping al router fuera del panel:", sh(f"ping -c1 -t2 {e['red']['router']} | tail -2"))
 comprobar("dispositivos leídos", isinstance(e["dispositivos"], list), e["dispositivos"])
 comprobar("procesos", e["procesos"] and len(e["procesos"]["ram"]) == 10 and e["procesos"]["cpu"], e["procesos"])
 cpu_ps = e["procesos"]["total"]
@@ -141,7 +142,7 @@ comprobar("alarma sonando", e["alarmas"]["sonando"] and not e["alarmas"]["error"
 print("equipos en la red:", {k: v for k, v in e["lan"].items() if k != "equipos"}, len(e["lan"]["equipos"]))
 api("/api/alarmas", {"accion": "parar", "id": e["alarmas"]["lista"][0]["id"]})
 time.sleep(1.5)
-comprobar("la alarma calla", not sh("pgrep -f 'afplay|Glass.aiff'"))
+comprobar("la alarma calla", not sh("pgrep -x afplay"))
 
 sigue = False
 h.join()
@@ -158,7 +159,9 @@ import mac  # noqa: E402
 print("ping 127.0.0.1:", mac.ping("127.0.0.1"), "| 1.1.1.1:", mac.ping("1.1.1.1"), "| sin destino:", mac.ping("10.255.255.1", 300))
 comprobar("ping propio", mac.ping("127.0.0.1") is not None)
 comprobar("ping sin destino no inventa", mac.ping("10.255.255.1", 300) is None)
-print("delante:", mac.pid_delante(), sh("pgrep -x juego"))
+sh("open '/Applications/Juego Prueba.app'")
+time.sleep(3)
+print("delante:", mac.pid_delante(), sh("lsappinfo front | xargs lsappinfo info | head -3"), "| juego:", sh("pgrep -x juego"))
 comprobar("ventana de delante", str(mac.pid_delante()) == sh("pgrep -x juego"))
 
 print("== páginas")

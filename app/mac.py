@@ -8,10 +8,12 @@ import platform
 import plistlib
 import re
 import select
+import signal
 import socket
 import struct
 import subprocess
 import time
+import zlib
 
 CASA = os.path.expanduser("~")
 MACMON = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "macmon", "macmon")
@@ -75,7 +77,9 @@ def ping(ip, espera_ms=1000):
     """Milisegundos de respuesta, o None si no hubo respuesta. macOS permite este ping sin permisos."""
     num = next(_turno) & 0xFFFFFFFF
     marca = struct.pack("!I", num) + b"panel-pc-ping"
-    cuerpo = struct.pack("!BBHHH", 8, 0, 0, os.getpid() & 0xFFFF, num & 0xFFFF) + marca + b"\0"
+    # Un identificador por destino: con el mismo para todos, algunos routers mezclan las respuestas
+    id_ = zlib.crc32(f"{os.getpid()} {ip}".encode()) & 0xFFFF
+    cuerpo = struct.pack("!BBHHH", 8, 0, 0, id_, num & 0xFFFF) + marca + b"\0"
     suma = sum(struct.unpack(f"!{len(cuerpo) // 2}H", cuerpo))
     suma = (suma >> 16) + (suma & 0xFFFF)
     suma = ~(suma + (suma >> 16)) & 0xFFFF
@@ -137,7 +141,7 @@ def inventario_discos():
         n = _numero(fisicos[0]["DeviceIdentifier"])
         for v in [e, *e.get("Partitions", []), *e.get("APFSVolumes", [])]:
             puntos = [v.get("MountPoint")] + [x.get("SnapshotMountPoint") for x in v.get("MountedSnapshots") or []]
-            for p in puntos:
+            for p in dict.fromkeys(puntos):
                 # Solo lo que se ve en el Finder; los volumenes internos de macOS comparten el mismo espacio
                 if p == "/" or p and p.startswith("/Volumes/"):
                     partes.append({"disco": n, "letra": p, "etiqueta": v.get("VolumeName") or os.path.basename(p)})
@@ -184,6 +188,14 @@ def _segundos(t):
     return s + 86400 * int(dias or 0)
 
 
+def _creado(t, _vistos={}):
+    if t not in _vistos:
+        if len(_vistos) > 5000:
+            _vistos.clear()
+        _vistos[t] = time.mktime(time.strptime(t, "%a %b %d %H:%M:%S %Y"))
+    return _vistos[t]
+
+
 def procesos():
     """pid -> (nombre, creacion, ram, cpu en unidades de 100 ns, leido, escrito)"""
     r = {}
@@ -194,7 +206,7 @@ def procesos():
         pid = int(p[0])
         u = _rusage(pid)
         ram, lee, escribe = u or (int(p[1]) * 1024, 0, 0)
-        r[pid] = (os.path.basename(p[8].strip()), " ".join(p[3:8]), ram, round(_segundos(p[2]) * 1e7), lee, escribe)
+        r[pid] = (os.path.basename(p[8].strip()), _creado(" ".join(p[3:8])), ram, round(_segundos(p[2]) * 1e7), lee, escribe)
     return r
 
 
@@ -343,7 +355,7 @@ class Sonido:
     def __call__(self, modo):
         """Lanza OSError si no puede sonar."""
         if self.proc and self.proc.poll() is None:
-            self.proc.terminate()
+            os.killpg(self.proc.pid, signal.SIGTERM)   # el guion y el sonido que tenga en marcha
         self.proc = None
         if modo == "parar":
             return
@@ -353,4 +365,4 @@ class Sonido:
         guion = (f'while kill -0 {os.getpid()} 2>/dev/null; do /usr/bin/afplay "$0" || exit 1; sleep 0.4; done' if modo == "bucle"
                  else 'exec /usr/bin/afplay "$0"')
         self.proc = subprocess.Popen(["/bin/sh", "-c", guion, self.ARCHIVO], stdin=subprocess.DEVNULL,
-                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)

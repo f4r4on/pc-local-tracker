@@ -186,6 +186,12 @@ comprobar("se avisa de los vatios que faltan", z["dias"][0][7] > 0 and z["dias"]
 z2 = api("/api/energia", {**z["ajustes"], "precio": z["ajustes"]["precio"] * 2, "todo": True})
 comprobar("cambiar el precio cambia el coste", 1.9 < z2["dias"][0][6] / z["dias"][0][6] < 2.3)
 
+z3 = api("/api/energia", {**z2["ajustes"], "extras": [{"nombre": "Refrigeración líquida", "w": 100}], "todo": True})
+time.sleep(2.5)
+en = estado()["energia"]
+comprobar("componente añadido a mano", z3["dias"][0][6] > 5 * z2["dias"][0][6] and en["w"]["extras"][0][0] == "Refrigeración líquida"
+          and abs(en["w"]["total"] - 108 / 0.87) < 0.1, en["w"])
+
 print("== páginas")
 from playwright.sync_api import sync_playwright  # noqa: E402
 with sync_playwright() as p:

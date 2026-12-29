@@ -60,6 +60,7 @@ La CPU y la placa necesitan además **PawnIO**, un controlador de bajo nivel. Ya
 Está al final de la pestaña Historial. Es una estimación, no lo que marca el contador.
 - **Se mide:** los vatios del procesador y de la tarjeta gráfica, cada segundo.
 - **Se estima:** los monitores encendidos, el resto del equipo (35 W) y lo que pierde la fuente. Cada monitor empieza con 30 W, o con el dato del fabricante si el programa lo conoce.
+- **Otros componentes:** en «Datos para el cálculo» puedes añadir a mano lo que falte, como una refrigeración líquida, con su nombre y sus vatios. Se suman al resto del equipo mientras está encendido.
 - **Precio:** empieza en 0,20 €/kWh, una media aproximada de la tarifa regulada (PVPC) de 2026 con impuestos. Cambia ese y los demás valores en «Datos para el cálculo», con los de tu factura. Los cambios valen desde hoy, salvo que marques «Aplicar también a los días anteriores».
 - **Sesión:** termina cuando el equipo pasa más de 10 minutos apagado, suspendido o con el programa cerrado.
 - **Registro:** se guarda por horas y no se borra con el tiempo. Pulsa una barra o una fecha para entrar en ese mes o día.

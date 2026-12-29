@@ -12,7 +12,7 @@ VOLCAR = 60
 MONITORES = {"BenQ EL2870U": 55, "XG27WQ": 24}
 MONITOR = 30
 # 0,20 EUR/kWh: PVPC medio de 2026 (unos 0,16) con impuesto electrico e IVA
-INICIAL = {"precio": 0.20, "resto": 8 if MAC else 35, "eficiencia": 87, "monitores": {}}
+INICIAL = {"precio": 0.20, "resto": 8 if MAC else 35, "eficiencia": 87, "monitores": {}, "extras": []}
 LIMITES = {"precio": (0, 5), "resto": (0, 1000), "eficiencia": (50, 100)}
 
 
@@ -20,11 +20,16 @@ def vatios_monitor(nombre, conf):
     return conf["monitores"].get(nombre, MONITORES.get(nombre, MONITOR))
 
 
+def vatios_extras(conf):
+    """Componentes que el usuario ha apuntado a mano; lo guardado antes de la 1.7.0 no los tiene."""
+    return sum(x["w"] for x in conf.get("extras", ()))
+
+
 def calcular(seg, cpu, gpu, mon, conf):
     """Vatios hora en el enchufe: [cpu, grafica, monitores, resto] y su coste en euros."""
     ef = conf["eficiencia"] / 100   # la fuente gasta algo mas de lo que entrega
     partes = [cpu / ef, gpu / ef, sum(s * vatios_monitor(n, conf) for n, s in mon.items()) / 3600,
-              conf["resto"] * seg / 3600 / ef]
+              (conf["resto"] + vatios_extras(conf)) * seg / 3600 / ef]
     return partes, sum(partes) / 1000 * conf["precio"]
 
 
@@ -65,7 +70,8 @@ class Energia:
         mon = [] if pantalla is False else self.conectados
         partes, _ = calcular(3600, cpu or 0, gpu or 0, self._por_nombre(mon, 3600), self.conf)
         self.vatios = {"cpu": None if cpu is None else partes[0], "gpu": None if gpu is None else partes[1],
-                       "monitores": partes[2], "resto": partes[3], "total": sum(partes), "encendidos": len(mon)}
+                       "monitores": partes[2], "resto": partes[3], "total": sum(partes), "encendidos": len(mon),
+                       "extras": [[x["nombre"], x["w"] / self.conf["eficiencia"] * 100] for x in self.conf["extras"]]}
         dt = mono - antes if antes is not None else 0
         with self.lock:
             if 0 < dt <= 5:      # un hueco mayor es que el PC ha estado suspendido
@@ -196,7 +202,7 @@ class Energia:
 
     # ----- ajustes -----
     def ajustes(self, nombres=()):
-        return {**{k: self.conf[k] for k in LIMITES},
+        return {**{k: self.conf[k] for k in LIMITES}, "extras": self.conf["extras"],
                 "monitores": {n: vatios_monitor(n, self.conf) for n in sorted({*nombres, *self.conf["monitores"]})}}
 
     def cambiar(self, nuevos, todo):
@@ -207,6 +213,15 @@ class Energia:
         if not isinstance(mon, dict) or len(mon) > 50:
             raise ValueError("Monitores no válidos")
         conf["monitores"] = {str(n)[:200]: _numero(v, (0, 1000), str(n)[:60]) for n, v in mon.items()}
+        extras = nuevos.get("extras", self.conf["extras"])
+        if not isinstance(extras, list) or len(extras) > 30 or not all(isinstance(x, dict) for x in extras):
+            raise ValueError("Componentes no válidos")
+        conf["extras"] = []
+        for x in extras:
+            nombre = str(x.get("nombre") or "").strip()[:60]
+            if not nombre:
+                raise ValueError("Escribe el nombre de cada componente")
+            conf["extras"].append({"nombre": nombre, "w": _numero(x.get("w"), (0, 2000), nombre)})
         hoy = time.strftime("%Y-%m-%d")
         with self.lock, self.db:
             self._volcar()

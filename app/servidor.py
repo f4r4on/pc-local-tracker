@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 
 from historial import RANGOS, Historial
 from recolector import Recolector
@@ -27,6 +27,22 @@ URL = f"http://127.0.0.1:{PUERTO}"
 HOSTS = {f"127.0.0.1:{PUERTO}", f"localhost:{PUERTO}"}
 ORIGENES = {f"http://{h}" for h in HOSTS}
 CLAVE = re.compile(r"^(cpu|cpu_temp|cpu_w|gpu|gpu_temp|gpu_w|ram|vram|bajada|subida|ping|perdida|disco_[rwt]:[0-9a-f]{10})$")
+DIA = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+
+
+
+def _version():
+    """La escribe el instalador en version.txt; al abrirlo desde el codigo se lee de Comun.cs."""
+    for ruta, patron in ((os.path.join(AQUI, "version.txt"), r"([0-9.]+)"),
+                         (os.path.join(os.path.dirname(AQUI), "instalador", "Comun.cs"), r'Version = "([0-9.]+)"')):
+        try:
+            with open(ruta, encoding="utf-8-sig") as f:
+                if m := re.search(patron, f.read()):
+                    return m[1]
+        except OSError:
+            pass
+    return None
+
 
 historial = recolector = velocidad = None
 nuevo = None      # avisa a los navegadores conectados
@@ -71,6 +87,7 @@ async def vida(_):
     recolector = Recolector(historial)
     recolector.velocidad = velocidad
     recolector.sistema["fondo"] = FONDO
+    recolector.sistema["version"] = _version()
     nuevo = asyncio.Condition()
     recolector.iniciar()
     tarea = asyncio.create_task(_difundir())
@@ -216,6 +233,64 @@ def alarmas(d: dict):
 @app.get("/api/horas")
 def horas(desde: str = ""):
     return historial.horas_juego(desde)
+
+
+@app.get("/api/calculadora")
+def calculos():
+    return historial.calculos()
+
+
+@app.post("/api/calculadora")
+def cambiar_calculos(d: dict):
+    if d.get("accion") == "borrar":
+        if not DIA.fullmatch(str(d.get("dia"))):
+            raise HTTPException(400, "Día no válido")
+        historial.borrar_calculos(d["dia"])
+    else:
+        o, r = d.get("operacion"), d.get("resultado")
+        if not all(isinstance(x, str) and 0 < len(x) <= 20000 and x.isprintable() for x in (o, r)):
+            raise HTTPException(400, "Operación no válida")
+        historial.anotar_calculo(o, r)
+    return historial.calculos()
+
+
+@app.get("/api/calculadora/txt")
+def exportar_calculos(dia: str, decimal: str = ","):
+    texto = DIA.fullmatch(dia) and historial.calculos_txt(dia, "." if decimal == "." else ",")
+    if not texto:
+        raise HTTPException(404, "No hay operaciones de ese día")
+    return Response(texto.encode("utf-8-sig"), media_type="text/plain; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="Calculadora {dia}.txt"'})
+
+
+@app.get("/api/energia")
+def energia(desde: str = ""):
+    if not recolector.energia:
+        raise HTTPException(503, recolector.errores.get("energia", "No disponible"))
+    if desde and not DIA.fullmatch(desde):
+        raise HTTPException(400, "Fecha no válida")
+    return recolector.energia.dias(desde)
+
+
+@app.get("/api/energia/dia")
+def energia_dia(dia: str):
+    if not recolector.energia or not DIA.fullmatch(dia):
+        raise HTTPException(400, "Fecha no válida")
+    try:
+        return recolector.energia.dia(dia)
+    except ValueError:
+        raise HTTPException(400, "Fecha no válida")
+
+
+@app.post("/api/energia")
+def ajustar_energia(d: dict):
+    if not recolector.energia:
+        raise HTTPException(503, "No disponible")
+    try:
+        recolector.energia.cambiar(d, d.get("todo") is True)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return recolector.energia.dias()
 
 
 @app.get("/api/ajustes")

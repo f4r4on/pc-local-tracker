@@ -30,7 +30,7 @@ rsync -a --exclude __pycache__ --exclude /test --exclude /idlelib --exclude /tki
     --exclude '/site-packages/pip' --exclude '/site-packages/pip-*' "$TMP/python/lib/python3.13/" "$REC/python/lib/python3.13/"
 mkdir "$REC/app"
 for f in app/*.py; do case $f in app/windows.py|app/lector_lhm.py) ;; *) cp "$f" "$REC/app/" ;; esac; done
-cp app/panel.html "$REC/app/"; cp GUIA-MAC.md "$REC/"
+cp app/panel.html "$REC/app/"; echo "$VERSION" > "$REC/app/version.txt"; cp GUIA-MAC.md "$REC/"
 cp -R licencias/mac "$REC/licencias"; cp licencias/LEEME.txt "$REC/licencias/"
 # -s: sin él, los .pyc guardarían la carpeta (y el nombre de usuario) de quien lo compila
 "$REC/python/bin/python3.13" -B -m compileall -q -j 4 -s "$REC" --invalidation-mode unchecked-hash "$REC/app" "$REC/python/lib/python3.13" >/dev/null || true

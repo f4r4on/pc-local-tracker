@@ -41,6 +41,14 @@ No necesita contraseña de administrador.
 - **Dispositivos:** los USB y mandos se miran cada 6 segundos; los monitores, el audio y el Bluetooth, cada minuto.
 - **Espacio libre:** puede ser menor que el del Finder, que también cuenta lo que macOS podría borrar si hiciera falta.
 
+## Consumo eléctrico y coste
+Está al final de la pestaña Historial. Es una estimación, no lo que marca el contador.
+- **Se mide:** los vatios del procesador y de la tarjeta gráfica, cada segundo.
+- **Se estima:** los monitores encendidos, el resto del equipo (8 W) y lo que pierde el alimentador. Cada monitor empieza con 30 W, o con el dato del fabricante si el programa lo conoce.
+- **Precio:** empieza en 0,20 €/kWh, una media aproximada de la tarifa regulada (PVPC) de 2026 con impuestos. Cambia ese y los demás valores en «Datos para el cálculo», con los de tu factura. Los cambios valen desde hoy, salvo que marques «Aplicar también a los días anteriores».
+- **Sesión:** termina cuando el equipo pasa más de 10 minutos apagado, suspendido o con el programa cerrado.
+- **Registro:** se guarda por horas y no se borra con el tiempo. Pulsa una barra o una fecha para entrar en ese mes o día.
+
 ## Si algo falla
 - **No arranca:** el motivo está en `Biblioteca/Application Support/PC Local Tracker`, dentro de tu carpeta de usuario, en `panel.log` y `programa.log`. En el Finder: menú Ir > Ir a la carpeta, y pega `~/Library/Application Support/PC Local Tracker`.
 - **Copia del historial:** es el archivo `historial.db` de esa carpeta. Sal del programa antes de copiarlo.

@@ -2,6 +2,7 @@
 import ctypes as C
 import socket
 import struct
+import uuid
 import winreg
 from ctypes import wintypes as W
 
@@ -163,3 +164,31 @@ def pawnio_instalado():
         return True
     except OSError:
         return False
+
+
+# ---------- Pantallas encendidas o apagadas por Windows ----------
+
+_AVISO = C.WINFUNCTYPE(W.ULONG, C.c_void_p, W.ULONG, C.c_void_p)
+
+
+class _Suscripcion(C.Structure):
+    _fields_ = [("funcion", _AVISO), ("contexto", C.c_void_p)]
+
+
+class Pantalla:
+    """encendida: False cuando Windows apaga los monitores por inactividad; None si no se sabe."""
+
+    def __init__(self):
+        self.encendida = None
+        # GUID_CONSOLE_DISPLAY_STATE; Windows avisa al momento con el estado actual y despues en cada cambio
+        guid = (C.c_byte * 16).from_buffer_copy(uuid.UUID("6fe69556-704a-47a0-8f24-c28d936fda47").bytes_le)
+        self._sus = _Suscripcion(_AVISO(self._cambio), None)   # se guarda: Windows la usa mientras viva el programa
+        self._h = C.c_void_p()
+        f = C.WinDLL("powrprof").PowerSettingRegisterNotification
+        f.argtypes = [C.c_void_p, W.DWORD, C.c_void_p, C.c_void_p]
+        f(C.byref(guid), 2, C.byref(self._sus), C.byref(self._h))
+
+    def _cambio(self, _, tipo, datos):
+        if tipo == 0x8013 and datos:   # PBT_POWERSETTINGCHANGE: guid (16), tamano (4), valor
+            self.encendida = C.c_ubyte.from_address(datos + 20).value != 0
+        return 0

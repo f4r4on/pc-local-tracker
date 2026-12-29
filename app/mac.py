@@ -366,3 +366,16 @@ class Sonido:
                  else 'exec /usr/bin/afplay "$0"')
         self.proc = subprocess.Popen(["/bin/sh", "-c", guion, self.ARCHIVO], stdin=subprocess.DEVNULL,
                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+class Pantalla:
+    """encendida: False cuando macOS ha apagado la pantalla principal; None si no se sabe."""
+
+    def __init__(self):
+        self._cg = C.CDLL("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
+        self._cg.CGMainDisplayID.restype = C.c_uint32
+        self._cg.CGDisplayIsAsleep.argtypes = [C.c_uint32]
+
+    @property
+    def encendida(self):
+        return not self._cg.CGDisplayIsAsleep(self._cg.CGMainDisplayID())

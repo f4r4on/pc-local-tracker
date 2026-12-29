@@ -1,5 +1,6 @@
 """Historial, consumo de red, avisos y ajustes en SQLite."""
 import json
+import re
 import sqlite3
 import threading
 import time
@@ -52,6 +53,7 @@ class Historial:
             CREATE TABLE IF NOT EXISTS alarmas(id INTEGER PRIMARY KEY, datos TEXT);
             CREATE TABLE IF NOT EXISTS horas_juego(dia TEXT, nombre TEXT, jugado REAL, abierto REAL,
                 PRIMARY KEY(dia, nombre)) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS calculos(id INTEGER PRIMARY KEY, dia TEXT, ts INTEGER, operacion TEXT, resultado TEXT);
             UPDATE avisos SET estado='panel cerrado' WHERE estado='activo';
         """)
         if "quitado" not in [c[1] for c in self.db.execute("PRAGMA table_info(avisos)")]:
@@ -247,6 +249,40 @@ class Historial:
             self._volcar_horas()
             return self.db.execute("SELECT dia, nombre, round(jugado), round(abierto) FROM horas_juego "
                                    "WHERE dia>=? ORDER BY dia", (desde,)).fetchall()
+
+    # ----- calculadora -----
+    # Los numeros se guardan sin separador de miles y con punto decimal; el formato se aplica al mostrarlos.
+    def anotar_calculo(self, operacion, resultado):
+        with self.lock, self.db:
+            self.db.execute("INSERT INTO calculos(dia, ts, operacion, resultado) VALUES(?,?,?,?)",
+                            (time.strftime("%Y-%m-%d"), int(time.time()), operacion, resultado))
+
+    def calculos(self):
+        """El registro de hoy y los dias anteriores que esperan respuesta: nunca se borran sin preguntar."""
+        hoy = time.strftime("%Y-%m-%d")
+        with self.lock:
+            lineas = self.db.execute("SELECT id, ts, operacion, resultado FROM calculos WHERE dia=? "
+                                     "ORDER BY id DESC LIMIT 500", (hoy,)).fetchall()
+            total = self.db.execute("SELECT count(*) FROM calculos WHERE dia=?", (hoy,)).fetchone()[0]
+            dias = self.db.execute("SELECT dia, count(*) FROM calculos WHERE dia<>? GROUP BY dia ORDER BY dia", (hoy,)).fetchall()
+        return {"hoy": hoy, "total": total, "lineas": lineas, "pendientes": dias}
+
+    def calculos_txt(self, dia, decimal):
+        with self.lock:
+            filas = self.db.execute("SELECT ts, operacion, resultado FROM calculos WHERE dia=? ORDER BY id", (dia,)).fetchall()
+        miles = "." if decimal == "," else ","
+
+        def numeros(t):
+            return re.sub(r"(\d+)(?:\.(\d+))?", lambda m: re.sub(r"\B(?=(\d{3})+$)", miles, m[1])
+                          + (decimal + m[2] if m[2] else ""), t)
+        a, m, d = dia.split("-")
+        cabecera = [f"Calculadora de PC Local Tracker - {d}/{m}/{a}", f"Operaciones: {len(filas)}", ""]
+        return filas and "\r\n".join(cabecera + [
+            f"{time.strftime('%H:%M', time.localtime(ts))}  {numeros(o)} = {numeros(r)}" for ts, o, r in filas]) + "\r\n"
+
+    def borrar_calculos(self, dia):
+        with self.lock, self.db:
+            self.db.execute("DELETE FROM calculos WHERE dia=?", (dia,))
 
     # ----- alarmas -----
     def alarmas(self):

@@ -166,6 +166,26 @@ time.sleep(3)
 print("delante:", mac.pid_delante(), sh("lsappinfo front | xargs lsappinfo info | head -3"), "| juego:", sh("pgrep -x juego"))
 comprobar("ventana de delante", str(mac.pid_delante()) == sh("pgrep -x juego"))
 
+print("== versión, calculadora y consumo")
+version = plistlib.load(open(APP + "/Contents/Info.plist", "rb"))["CFBundleShortVersionString"]
+comprobar("versión en uso", e["sistema"].get("version") == version, version)
+hoy = time.strftime("%Y-%m-%d")
+api("/api/calculadora", {"operacion": "2 + 3", "resultado": "5"})
+with urllib.request.urlopen(f"{URL}/api/calculadora/txt?dia={hoy}", timeout=5) as r:
+    txt = r.read().decode("utf-8-sig")
+comprobar("la calculadora anota y exporta", "2 + 3" in txt, repr(txt))
+en = estado()["energia"]
+comprobar("consumo eléctrico en marcha", en and en["w"]["total"] > 0 and en["sesion"]["kwh"] > 0, en)
+comprobar("vatios no inventados en un Mac virtual", en["w"]["cpu"] is None and en["w"]["gpu"] is None)
+comprobar("monitores encendidos", en["w"]["encendidos"] == sum(x["tipo"] == "Monitor" and x["conectado"] for x in e["dispositivos"]))
+print("pantalla encendida:", mac.Pantalla().encendida)
+z = api("/api/energia")
+print(z, api(f"/api/energia/dia?dia={hoy}"))
+comprobar("día con consumo y sesión", len(z["dias"]) == 1 and z["dias"][0][1] > 20 and z["dias"][0][10] == 1)
+comprobar("se avisa de los vatios que faltan", z["dias"][0][7] > 0 and z["dias"][0][8] > 0)
+z2 = api("/api/energia", {**z["ajustes"], "precio": z["ajustes"]["precio"] * 2, "todo": True})
+comprobar("cambiar el precio cambia el coste", 1.9 < z2["dias"][0][6] / z["dias"][0][6] < 2.3)
+
 print("== páginas")
 from playwright.sync_api import sync_playwright  # noqa: E402
 with sync_playwright() as p:
@@ -175,7 +195,7 @@ with sync_playwright() as p:
         consola = []
         g.on("console", lambda m: consola.append(m.text) if m.type == "error" else None)
         g.on("pageerror", lambda x: consola.append(str(x)))
-        for s in "resumen rendimiento discos internet dispositivos juegos horas descargas procesos historial alarmas avisos".split():
+        for s in "resumen rendimiento discos internet dispositivos juegos horas descargas procesos historial alarmas calculadora avisos".split():
             g.goto(f"{URL}/#{s}")
             g.wait_for_timeout(1500)
             t = g.inner_text("body")
@@ -222,6 +242,7 @@ comprobar("no queda nada abierto", not sh("pgrep -fl 'PC Local Tracker.app|macmo
 lic = sh(f"ls '{APP}/Contents/Resources/licencias'")
 comprobar("licencias incluidas", all(x in lic for x in ("LEEME.txt", "macmon.txt", "Python.txt", "openssl")), lic)
 comprobar("la firma sigue intacta", not sh(f"codesign --verify --deep --strict '{APP}'"))
+comprobar("consumo guardado al salir", int(sh(f"sqlite3 '{DATOS}/historial.db' 'SELECT COUNT(*) FROM sesiones WHERE seg>60'") or 0) >= 1)
 comprobar("historial sano", sh(f"sqlite3 '{DATOS}/historial.db' 'PRAGMA integrity_check'") == "ok")
 for r in ("panel.log", "programa.log"):
     print("--", r, "\n", sh(f"cat '{DATOS}/{r}'")[:3000])

@@ -18,6 +18,7 @@ else:
 from alarmas import Alarmas
 from descargas import Descargas
 from dispositivos import Dispositivos, RedLocal
+from energia import Energia
 from juegos import Juegos
 from procesos import Procesos
 
@@ -115,6 +116,8 @@ class Recolector:
         self.avisos, self.alarmas = Avisos(historial), Alarmas(historial)
         self.procesos, self.juegos = Procesos(self.admin), Juegos(historial, self.admin)
         self.disp, self.lan = Dispositivos(historial), RedLocal()
+        self.energia = self._intentar("energia", lambda: Energia(historial))
+        self.pantalla = self._intentar("pantalla", windows.Pantalla)
         self.descargas = self._intentar("descargas", lambda: Descargas(historial, self._descarga_terminada))
         self.noticias = collections.deque(maxlen=20)
         self.velocidad = None  # lo asigna el servidor
@@ -146,6 +149,8 @@ class Recolector:
         self.parar.set()
         self._intentar("alarmas", self.alarmas.cerrar)
         self._intentar("juegos", self.juegos.terminar)
+        if self.energia:
+            self._intentar("energia", self.energia.volcar)
         p = self.proc
         if p and p.poll() is None:
             if MAC:
@@ -318,6 +323,9 @@ class Recolector:
         juegos = self._intentar("fps", lambda: self.juegos.segundo({
             "cpu": cpu.get("uso"), "cpu_temp": cpu.get("temp"), "gpu": gpu.get("uso"), "gpu_temp": gpu.get("temp"),
             "gpu_w": gpu.get("vatios"), "vram": gpu.get("vram_pct"), "ram": ram.get("pct")}), [])
+        if self.energia:
+            self._intentar("energia", lambda: self.energia.segundo(
+                cpu.get("vatios"), gpu.get("vatios"), self.disp.lista, self.pantalla.encendida if self.pantalla else None))
         ts = round(time.time(), 1)
         self.reciente.append([ts, cpu.get("uso"), gpu.get("uso"), ram.get("pct"), red.get("bajada"), red.get("subida"),
                               cpu.get("temp"), gpu.get("temp")])
@@ -327,6 +335,7 @@ class Recolector:
             "motivos": {"placa": self._motivo_placa(), "cpu": self._motivo_cpu(),
                         "gpu": None if MAC else self._motivo_gpu(), "vram": None if MAC else self._motivo_vram(),
                         "lhm": self.lhm_error or ("macOS no ofrece este sensor." if MAC else "LibreHardwareMonitor no ofrece este sensor.")},
+            "energia": self.energia.ahora() if self.energia else None,
             "velocidad": self.velocidad.estado if self.velocidad else None,
             "juegos": juegos, "alarmas": self._intentar("alarmas", self.alarmas.revisar), "procesos": self.procesos.top, "dispositivos": self.disp.lista, "lan": self.lan.estado,
             "descargas": {"lista": self.descargas.lista, "avisos": self.descargas.avisos,

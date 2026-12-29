@@ -6,268 +6,411 @@
 <title>PC Local Tracker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23191919'/%3E%3Cpath d='M2 9h3l2-5 2 8 2-3h3' fill='none' stroke='%23338ced' stroke-width='1.5'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:dark;--fondo:#0b0b0b;--sup:#191919;--sup2:#242424;--linea:#303030;--tinta:#efefef;--tinta2:#a3a3a3;
---c1:#338ced;--c2:#e24d8b;--bien:#53c556;--ojo:#f2a600;--mal:#ff6b6b}
-*{box-sizing:border-box}
+:root{color-scheme:dark;--fondo:#0d0f13;--sup:#15181e;--sup2:#1e222a;--linea:#282d37;--borde:#3b4250;--tinta:#eef0f4;--tinta2:#a1a8b5;
+--c1:#338ced;--c2:#e24d8b;--bien:#53c556;--ojo:#f2a600;--mal:#ff6b6b;--suave:color-mix(in srgb,var(--c1) 26%,var(--sup2));--sobre:#0b0d11;
+--titular:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--borde) transparent}
+[hidden]{display:none!important}
 body{margin:0;background:var(--fondo);color:var(--tinta);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--fondo);border-bottom:1px solid var(--linea);padding:10px 20px 0}
-.cab{display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap}
-h1{font-size:17px;font-weight:600;margin:0}
+h1{font:600 20px/1.2 var(--titular);margin:0}
 h2{font-size:15px;font-weight:600;margin:0}
 h3{font-size:14px;font-weight:600;margin:0}
 .sec{color:var(--tinta2);font-size:13px}
-#conexion{margin-left:auto}
-nav{display:flex;gap:0 2px;flex-wrap:wrap;margin-top:6px}
-nav a{color:var(--tinta2);text-decoration:none;font-size:14px;padding:8px 8px;border-bottom:2px solid transparent;white-space:nowrap}
-nav a:hover{color:var(--tinta)}
-nav a[aria-current=page]{color:var(--tinta);border-color:var(--tinta)}
-main{padding:16px 20px 40px;max-width:1800px;margin:0 auto}
-section[hidden]{display:none}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Cabecera */
+header{padding:16px 24px 12px;max-width:1848px;margin:0 auto}
+.cab{display:flex;gap:14px;align-items:center}
+.marca{width:44px;height:44px;flex:none;border-radius:12px;background:var(--c1);color:var(--sobre);display:grid;place-items:center}
+.marca .ic{width:26px;height:26px;stroke-width:2.2}
+.quien{min-width:0;flex:1}
+.quien>div:first-child{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+#version{font-size:13px;font-weight:600;color:var(--tinta2);border:1px solid var(--borde);border-radius:99px;padding:1px 9px;font-variant-numeric:tabular-nums}
+#version:empty{display:none}
+#equipo{display:block;margin-top:2px}
+.lado{display:grid;justify-items:end;gap:5px;text-align:right;max-width:50%}
+#conexion{white-space:normal;font-size:13px;font-weight:600;background:var(--sup);border:1px solid var(--linea);border-radius:99px;padding:4px 12px}
+.autor{color:var(--tinta2);font-size:13px;padding-right:12px}
+.autor a{color:var(--tinta);font-weight:600;text-decoration:none}.autor a:hover{text-decoration:underline}
+nav{position:sticky;top:0;z-index:5;background:var(--fondo);border-bottom:1px solid var(--linea);padding:6px 0}
+nav>div{display:flex;gap:4px;flex-wrap:wrap;max-width:1848px;margin:0 auto;padding:0 20px}
+nav a{display:flex;align-items:center;gap:7px;color:var(--tinta2);text-decoration:none;font-size:14px;padding:7px 11px;border-radius:9px;white-space:nowrap;transition:background .15s,color .15s}
+nav a .ic{width:17px;height:17px}
+nav a:hover{color:var(--tinta);background:var(--sup)}
+nav a[aria-current=page]{color:var(--tinta);background:var(--suave);font-weight:600}
+nav a[aria-current=page] .ic{color:#7db8f5}
+.cta{display:inline-block;margin-left:6px;min-width:19px;padding:0 5px;border-radius:99px;background:var(--borde);color:var(--tinta);font-size:12px;font-weight:600;line-height:19px;text-align:center}
+
+@media(max-width:1480px){nav>div{gap:1px}nav a{padding:7px 7px;gap:5px;font-size:13px}nav a .ic{width:16px;height:16px}}
+
+/* Estructura */
+main{padding:18px 24px 48px;max-width:1848px;margin:0 auto}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 body.viejo main{opacity:.4}
-.rej{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.rej{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .rej.ancha{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
-section>*+.rej,section>*+.tar{margin-top:14px}
-#jAhora+*+.rej{margin-top:14px}
-#s-historial>.rej{margin-top:0}
-.tar{position:relative;background:var(--sup);border:1px solid #232323;border-radius:14px;padding:16px;min-width:0}
-.tar:not(.sinpl)>.fila:first-child,.tar:not(.sinpl)>h2:first-child{padding-right:34px}
-.pl{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;background:none;border-color:transparent;color:var(--tinta2);display:grid;place-items:center}
+section>*+.rej,section>*+.tar{margin-top:16px}
+#jAhora+*+.rej{margin-top:16px}
+#s-historial>#hGraf{margin-top:0}
+.tar{position:relative;background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:18px;min-width:0}
+.tar>h2,.tar>.fila:first-child>h2{display:flex;align-items:center;gap:10px;min-height:28px}
+.tar>.fila:first-child{align-items:center}
+.tar:not(.sinpl)>.fila:first-child,.tar:not(.sinpl)>h2:first-child{padding-right:36px}
+h2>.ic{box-sizing:content-box;width:16px;height:16px;padding:6px;border-radius:8px;background:var(--sup2);color:var(--tinta2)}
+.t1>.ic{color:#7db8f5;background:color-mix(in srgb,var(--c1) 18%,var(--sup))}
+.t2>.ic{color:#f29abd;background:color-mix(in srgb,var(--c2) 18%,var(--sup))}
+.pl{position:absolute;top:14px;right:12px;width:32px;height:32px;padding:0;background:none;border-color:transparent;color:var(--tinta2);display:grid;place-items:center}
 .pl:hover{color:var(--tinta)}
 .pl svg{width:14px;height:14px}
-.plegada{align-self:start;order:1;padding-block:12px}
-.plegada>.pl{top:6px}.plegada>.pl svg{transform:rotate(180deg)}
+.plegada{align-self:start;order:1;padding-block:11px}
+.plegada>.pl{top:9px}.plegada>.pl svg{transform:rotate(180deg)}
 .plegada>:not(:first-child):not(.pl){display:none}
-.anillo,#rRed{margin:12px 0 14px}
-.anillo{display:flex;align-items:center;gap:16px}
-.anillo svg{width:104px;height:104px;flex:none}
-.anillo circle{fill:none;stroke:var(--linea);stroke-width:9}
-.anillo .v{stroke-linecap:round}
-.anillo text{fill:var(--tinta);font-size:25px;font-weight:600;text-anchor:middle;font-variant-numeric:tabular-nums}
-.anillo dl{margin:0;flex:1;grid-template-columns:1fr;gap:0;min-width:0}
-.anillo dt{font-size:13px}.anillo dd{text-align:left;margin-bottom:5px}
-.res{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.res{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .res>.tar{display:flex;flex-direction:column}
-.abajo{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-section>*+.abajo{margin-top:14px}
+.abajo{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+section>*+.abajo{margin-top:16px}
 @media(min-width:640px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}.abajo{grid-template-columns:repeat(6,minmax(0,1fr))}.abajo>*{grid-column:span 3}}
 @media(min-width:1000px){.abajo>:nth-child(-n+3){grid-column:span 2}}
 @media(min-width:1300px){.res{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.res .graf.mini{height:64px;margin:auto -15px -15px;border-radius:0 0 13px 13px;overflow:hidden}
-.puesto{margin-top:11px}.puesto .barra{height:5px;margin-top:4px}
-#sonando{display:grid;gap:8px}#sonando:not(:empty){margin-bottom:14px}
-.suena{background:var(--c1);color:#0b0b0b;border-radius:14px;padding:14px 18px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
-.suena strong{font-size:20px;flex:1 1 200px;overflow-wrap:anywhere}
-.suena button{background:#0b0b0b;border-color:#0b0b0b}
-.form{display:flex;gap:10px 12px;flex-wrap:wrap;align-items:end;margin-top:12px}
-.form label{display:grid;gap:4px;font-size:13px;color:var(--tinta2)}
-.form label.dia{display:block;position:relative}
-.dia input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
-.dia span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid #474747;color:var(--tinta)}
-.dia input:checked+span{background:var(--tinta);color:#0b0b0b}
-.dia input:focus-visible+span{outline:2px solid var(--c1);outline-offset:2px}
-.botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.fila{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
-.num{font-size:34px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:4px}
+.fila{display:flex;justify-content:space-between;gap:6px 12px;align-items:baseline;flex-wrap:wrap}
+
+/* Datos */
+.anillo,#rRed{margin:16px 0}
+.anillo{display:flex;align-items:center;gap:18px}
+.anillo svg{width:116px;height:116px;flex:none}
+.anillo circle{fill:none;stroke:var(--sup2);stroke-width:9}
+.anillo .v{stroke-linecap:round}
+.anillo text{fill:var(--tinta);font:600 27px var(--titular);text-anchor:middle;font-variant-numeric:tabular-nums}
+.anillo text+text{fill:var(--tinta2);font:400 12px "Segoe UI",sans-serif}
+.anillo dl{margin:0;flex:1;grid-template-columns:1fr;min-width:0}
+.anillo dt{font-size:13px}.anillo dd{text-align:left;margin-bottom:6px;font-weight:600}.anillo dt,.anillo dd{padding:0;border:0}
+.num{font:600 34px/1.15 var(--titular);font-variant-numeric:tabular-nums;margin-top:4px}
 .num small{font-size:16px;font-weight:400;color:var(--tinta2)}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.dos .num{font-size:26px}
-dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
-dt{color:var(--tinta2)}
+.dos .num{font-size:26px;margin-top:0}
+.ancha .dos,#iAhora{margin-top:14px}#pCpu>.sec,#pGpu>.sec,#pPlaca>.sec,.fila+div>.sec:first-child{margin-top:6px}
+.ancha .dos>div,#iCons>div,.nucleos>div{background:var(--sup2);border-radius:12px;padding:12px 14px;min-width:0}
+dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr}
+dt,dd{padding:7px 0;border-top:1px solid var(--linea)}
+dt:first-of-type,dd:first-of-type{border-top:0}
+dt{color:var(--tinta2);padding-right:14px}
 dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-.nd{color:var(--tinta2);font-style:italic;font-size:14px}
-.porque{color:var(--tinta2);font-size:13px;margin:10px 0 0}
+.nd{color:var(--tinta2);font-style:italic;font-size:14px;font-weight:400}
+.porque{color:var(--tinta2);font-size:13px;margin:10px 0 0;max-width:90ch}
 .est{white-space:nowrap}
-.est::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px}
+.est::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px}
 .bien{color:var(--bien)}.ojo{color:var(--ojo)}.mal{color:var(--mal)}
-.barra{height:8px;border-radius:4px;background:var(--linea);overflow:hidden;margin-top:6px}
-.barra i{display:block;height:100%;background:var(--c1);border-radius:0 4px 4px 0}
+.barra{height:8px;border-radius:99px;background:#2b313c;overflow:hidden;margin-top:7px}
+.barra i{display:block;height:100%;background:var(--c1);border-radius:99px}
 .barra i.ojo{background:var(--ojo)}.barra i.mal{background:var(--mal)}
-.nucleos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:12px;font-variant-numeric:tabular-nums}
+.puesto{margin-top:12px}.puesto .barra{height:6px;margin-top:5px}
+.nucleos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px;font-variant-numeric:tabular-nums}
+.nucleos .barra{height:6px;margin-bottom:6px;background:#323946}
+.unidad{margin-top:14px}
+#kLCuenta>.unidad+.unidad,#kLAlarma>.unidad+.unidad{border-top:1px solid var(--linea);padding-top:14px}
+.largo{overflow-wrap:anywhere}
+
+/* Gráficas */
 .ley{display:flex;gap:14px;font-size:13px;color:var(--tinta2);flex-wrap:wrap}
-.ley i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.ley i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .ley .pinta,.pinta{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
 .ley.juegos{margin-top:8px;gap:6px 14px}.ley.juegos span{cursor:default;overflow-wrap:anywhere}
-.graf{position:relative;height:170px;margin-top:10px}
+.graf{position:relative;height:180px;margin-top:14px}
 .graf.mini{height:54px}
+.res .graf.mini{height:68px;margin:auto -18px -18px;border-radius:0 0 15px 15px;overflow:hidden}
 .graf canvas{position:absolute;inset:0;width:100%;height:100%}
-#pista{position:fixed;z-index:9;pointer-events:none;background:var(--sup2);border:1px solid #474747;border-radius:6px;padding:7px 10px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
-#avisosActivos{display:grid;gap:8px;margin-bottom:14px}
-#avisosActivos:empty{display:none}
-#noticias .aviso{border-color:var(--linea);margin-bottom:14px}
-.aviso{display:flex;gap:12px;align-items:center;justify-content:space-between}
-.aviso button{padding:4px 12px;flex:none}
+#gHoras canvas{cursor:pointer}
+#pista{position:fixed;z-index:9;pointer-events:none;background:var(--sup2);border:1px solid var(--borde);border-radius:10px;padding:9px 12px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 8px 24px #0008}
+
+.apartado{font-size:19px!important;margin-top:36px;padding-top:24px;border-top:1px solid var(--linea);display:flex;align-items:center;gap:10px}.apartado+.porque+.filtros{margin-top:14px}#zErr:empty{display:none}
+#zTot>div{background:var(--sup2);border-radius:12px;padding:12px 14px}#zTot .num,#zAhora .num{font-size:28px}#zForm{margin-top:8px}#gZ canvas{cursor:pointer}
+
+/* Avisos */
+#avisosActivos,#sonando,#calcDias{display:grid;gap:8px}
+#avisosActivos:not(:empty),#sonando:not(:empty),#calcDias:not(:empty){margin-bottom:16px}
+.aviso{display:flex;gap:12px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--mal) 9%,var(--sup));border:1px solid color-mix(in srgb,var(--mal) 55%,var(--sup));border-radius:12px;padding:10px 12px 10px 16px}
+.aviso button{padding:5px 12px;flex:none}
 #avisosActivos>button{justify-self:end}
-td.r,th.r{text-align:right}
-.graf[hidden]{display:none}
-.largo{overflow-wrap:anywhere}
-table button{padding:3px 10px}
-.aviso{background:var(--sup);border:1px solid var(--mal);border-radius:8px;padding:9px 14px}
-button,select,input[type=number],input[type=text],input[type=search],input[type=date],input[type=time]{font:inherit;color:var(--tinta);background:var(--sup2);border:1px solid #474747;border-radius:6px;padding:7px 14px;max-width:100%}
-button{cursor:pointer}button:hover{background:#303030}button:disabled{opacity:.5;cursor:default}
-button[aria-pressed=true]{background:var(--tinta);color:#0b0b0b;border-color:var(--tinta)}
+#noticias .aviso,#calcDias .aviso{background:var(--sup);border-color:var(--borde)}#noticias .aviso{margin-bottom:16px}#calcDias .aviso{flex-wrap:wrap}
+.suena{background:var(--c1);color:var(--sobre);border-radius:16px;padding:14px 18px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+.suena strong{font-size:20px;flex:1 1 200px;overflow-wrap:anywhere}
+.suena button{background:var(--sobre);border-color:var(--sobre)}
+
+/* Botones y formularios */
+button,select,input[type=number],input[type=text],input[type=search],input[type=date],input[type=time]{font:inherit;color:var(--tinta);background:var(--sup2);border:1px solid var(--borde);border-radius:10px;padding:7px 14px;max-width:100%;min-height:38px;transition:background .15s,border-color .15s}
+input[type=number],input[type=text],input[type=search],input[type=date],input[type=time]{background:var(--fondo)}
+input::placeholder{color:var(--tinta2)}
+input:hover,select:hover{border-color:#566072}
+select{appearance:none;padding-right:34px;background:var(--sup2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23a1a8b5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") no-repeat right 12px center/12px}
+button{cursor:pointer}button:hover{background:#2a303b}button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{background:var(--suave);color:var(--tinta);border-color:var(--c1);font-weight:600}
+.pri{background:var(--c1);border-color:var(--c1);color:var(--sobre);font-weight:600}.pri:hover{background:#55a1f2;border-color:#55a1f2}
 :focus-visible{outline:2px solid var(--c1);outline-offset:2px}
 input[type=number]{width:84px}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--c1);vertical-align:middle}
-.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
-.enl{background:none;border:0;padding:0!important;text-align:left;border-radius:3px;overflow-wrap:anywhere}
-.enl:hover{background:none;text-decoration:underline}
-.filtros[hidden]{display:none}.busca{margin-left:auto}#gHoras canvas{cursor:pointer}
-.tabla.alta{max-height:560px}
-.podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin-top:14px;text-align:center}
-.pod .enl{text-align:center;font-weight:600}
-.pod .esc{margin-top:8px;background:var(--sup2);border-top:4px solid;border-radius:8px 8px 0 0;font-size:26px;font-weight:600;display:grid;place-items:center;height:56px}
-.pod.p1{order:2}.pod.p1 .esc{height:104px;font-size:34px}.pod.p2{order:1}.pod.p2 .esc{height:78px}.pod.p3{order:3}
-.podio>.porque{grid-column:1/-1;text-align:left;margin:0}
-.tabla{overflow:auto;max-height:420px;margin-top:10px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
-th{color:var(--tinta2);font-weight:400;text-align:left;position:sticky;top:0;background:var(--sup)}
-th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--linea)}
-.ajuste{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--linea);flex-wrap:wrap}
+input[type=checkbox]{appearance:none;width:38px;height:22px;margin:0 8px 0 0;border-radius:99px;background:var(--borde);cursor:pointer;vertical-align:middle;position:relative;transition:background .15s}
+input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--tinta);transition:transform .15s}
+input[type=checkbox]:checked{background:var(--c1)}input[type=checkbox]:checked::before{transform:translateX(16px)}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.filtros.seg,.botones.seg{display:inline-flex;gap:3px}
+.seg{background:var(--sup);border:1px solid var(--linea);border-radius:12px;padding:3px}
+.tar .seg{background:var(--sup2);border-color:transparent}
+.seg button{background:none;border-color:transparent;color:var(--tinta2);min-height:34px;padding:4px 14px;border-radius:9px}
+.seg button:hover{color:var(--tinta)}
+.seg button[aria-pressed=true]{background:var(--suave);color:var(--tinta);border-color:transparent}
+.busca{margin-left:auto}
+.form{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:14px}
+.form label{display:grid;gap:5px;font-size:13px;color:var(--tinta2)}
+.form label input,.form label select{font-size:15px}
+.form label.dia{display:block;position:relative}
+.dia input[type=checkbox]{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
+.dia span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--borde);color:var(--tinta)}
+.dia input:checked+span{background:var(--c1);border-color:var(--c1);color:var(--sobre);font-weight:600}
+.dia input:focus-visible+span{outline:2px solid var(--c1);outline-offset:2px}
+.botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#aForm{margin-top:8px}
+.ajuste{display:flex;gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--linea);flex-wrap:wrap}
 .ajuste label:first-child{flex:1 1 240px}
-.unidad{margin-top:12px}
-@media(max-width:600px){nav{gap:0}header{padding:10px 12px 0}main{padding:12px 12px 32px}.num{font-size:29px}#conexion{margin-left:0}nav{flex-wrap:wrap;gap:0}nav a{padding:6px 9px}}
+.enl{background:none;border:0;padding:0!important;min-height:0;text-align:left;border-radius:3px;overflow-wrap:anywhere}
+.enl:hover{background:none;text-decoration:underline}
+
+/* Tablas */
+.tabla{overflow:auto;max-height:420px;margin-top:12px}
+.tabla.alta{max-height:560px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th{color:var(--tinta2);font-size:13px;font-weight:600;text-align:left;position:sticky;top:0;background:var(--sup);z-index:1}
+th,td{padding:9px 12px;border-bottom:1px solid var(--linea)}
+th:first-child,td:first-child{padding-left:8px}th:last-child,td:last-child{padding-right:8px}
+tr:last-child>td{border-bottom:0}
+tr:hover>td{background:var(--sup2)}
+td.r,th.r{text-align:right}
+table button:not(.enl){padding:3px 10px;min-height:30px}
+
+/* Podio */
+.podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin-top:16px;text-align:center}
+.pod .enl{text-align:center;font-weight:600}
+.pod .esc{margin-top:8px;background:var(--sup2);border-top:4px solid;border-radius:10px 10px 0 0;font:600 26px var(--titular);display:grid;place-items:center;height:56px}
+.pod.p1{order:2}.pod.p1 .esc{height:104px;font-size:36px}.pod.p2{order:1}.pod.p2 .esc{height:78px}.pod.p3{order:3}
+.podio>.porque{grid-column:1/-1;text-align:left;margin:0}
+
+/* Calculadora */
+.calc{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+.calc>div{display:grid;gap:16px;min-width:0}
+@media(min-width:900px){.calc{grid-template-columns:minmax(330px,410px) minmax(0,1fr)}}
+.pantalla{margin-top:14px;background:var(--fondo);border:1px solid var(--linea);border-radius:14px;padding:12px 16px;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-height:190px;overflow:auto}
+#cArriba{min-height:21px}#cGrande{font:600 38px/1.25 var(--titular);min-height:48px}#cGrande.l{font-size:22px}
+#cTeclas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+#cTeclas button{height:58px;padding:0;font:500 21px var(--titular);border-color:transparent;border-radius:14px}
+#cTeclas .op{color:#8fc3f7;background:#262d39}#cTeclas .op:hover{background:#303947}
+#cTeclas .ig{background:var(--c1);color:var(--sobre);font-weight:600}#cTeclas .ig:hover{background:#55a1f2}
+#cTeclas button:active,#cChips button:active{transform:scale(.95)}
+#cChips{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:8px;margin-top:14px}
+#cChips button{padding:9px 6px;overflow-wrap:anywhere;border-color:transparent;border-radius:12px}#cChips b{display:block;font-size:17px}
+#cLista td{overflow-wrap:anywhere}#cLista td:first-child{white-space:nowrap;overflow-wrap:normal}
+
+@media(max-width:700px){
+  header{padding:12px 14px 10px}main{padding:14px 12px 36px}.cab{gap:10px}
+  h1{font-size:17px}.marca{width:38px;height:38px;border-radius:10px}#conexion{padding:3px 10px;font-size:12px}.autor{padding-right:10px}.lado{max-width:42%}
+  nav>div{flex-wrap:nowrap;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+  nav a{padding:8px 11px;font-size:14px}
+  .tar{padding:15px}.res .graf.mini{margin:auto -15px -15px}.num{font-size:29px}.busca{margin-left:0}
+  .ancha .dos .num{font-size:22px}.anillo svg{width:104px;height:104px}
+}
 </style>
 </head>
 <body>
-<header>
-  <div class="cab"><h1>PC Local Tracker</h1><span class="sec" id="equipo"></span><span id="conexion" class="est sec" role="status">Conectando…</span></div>
-  <nav aria-label="Secciones">
-    <a href="#resumen">Resumen</a><a href="#rendimiento">Rendimiento</a><a href="#discos">Discos</a>
-    <a href="#internet">Internet</a>
-    <a href="#dispositivos">Dispositivos</a><a href="#juegos">Juegos</a><a href="#horas">Horas de juego</a><a href="#descargas">Descargas</a><a href="#procesos">Procesos</a><a href="#historial">Historial</a><a href="#alarmas" id="navAlarmas">Alarmas</a><a href="#avisos" id="navAvisos">Avisos</a>
-  </nav>
+<header class="cab">
+  <div class="marca" data-i="pulso"></div>
+  <div class="quien"><div><h1>PC Local Tracker</h1><span id="version" title="Versión en uso"></span></div><span class="sec" id="equipo"></span></div>
+  <div class="lado"><span id="conexion" class="est" role="status">Conectando…</span><span class="autor">By: <a href="https://github.com/f4r4on" target="_blank" rel="noopener noreferrer">f4r4on</a></span></div>
 </header>
+<nav aria-label="Secciones"><div>
+    <a href="#resumen">Resumen</a>
+    <a href="#rendimiento">Rendimiento</a>
+    <a href="#discos">Discos</a>
+    <a href="#internet">Internet</a>
+    <a href="#dispositivos">Dispositivos</a>
+    <a href="#juegos">Juegos</a>
+    <a href="#horas">Horas de juego</a>
+    <a href="#descargas">Descargas</a>
+    <a href="#procesos">Procesos</a>
+    <a href="#historial">Historial</a>
+    <a href="#alarmas"><span id="navAlarmas">Alarmas</span></a>
+    <a href="#calculadora">Calculadora</a>
+    <a href="#avisos"><span id="navAvisos">Avisos</span></a>
+</div></nav>
 <main>
   <div id="sonando" role="alert"></div>
   <div id="avisosActivos" role="alert"></div>
   <div id="noticias" role="status"></div>
+  <div id="calcDias" role="status"></div>
 
   <section id="s-resumen">
     <div class="res">
-      <div class="tar"><h2>Procesador</h2><div class="anillo" id="rCpu"></div><div class="graf mini" id="gCpu"></div></div>
-      <div class="tar"><h2>Tarjeta gráfica</h2><div class="anillo" id="rGpu"></div><div class="graf mini" id="gGpu"></div></div>
-      <div class="tar"><h2>Memoria RAM</h2><div class="anillo" id="rRam"></div><div class="graf mini" id="gRam"></div></div>
-      <div class="tar"><div class="fila"><h2>Red</h2><span id="rRedEst"></span></div><div id="rRed"></div><div class="graf mini" id="gRed"></div></div>
+      <div class="tar"><h2 data-i="cpu" class="t1">Procesador</h2><div class="anillo" id="rCpu"></div><div class="graf mini" id="gCpu"></div></div>
+      <div class="tar"><h2 data-i="gpu" class="t2">Tarjeta gráfica</h2><div class="anillo" id="rGpu"></div><div class="graf mini" id="gGpu"></div></div>
+      <div class="tar"><h2 data-i="ram" class="t1">Memoria RAM</h2><div class="anillo" id="rRam"></div><div class="graf mini" id="gRam"></div></div>
+      <div class="tar"><div class="fila"><h2 data-i="internet" class="t1">Red</h2><span id="rRedEst"></span></div><div id="rRed"></div><div class="graf mini" id="gRed"></div></div>
     </div>
     <div class="rej ancha">
-      <div class="tar"><div class="fila"><h2>Uso en la última hora (%)</h2><div class="ley" id="lHoraR"></div></div><div class="graf" id="gHoraR"></div></div>
-      <div class="tar"><div class="fila"><h2>Temperatura, últimos 2 minutos (°C)</h2><div class="ley" id="lTmpR"></div></div><div class="graf" id="gTmpR"></div></div>
+      <div class="tar"><div class="fila"><h2 data-i="historial">Uso en la última hora (%)</h2><div class="ley" id="lHoraR"></div></div><div class="graf" id="gHoraR"></div></div>
+      <div class="tar"><div class="fila"><h2 data-i="temp">Temperatura, últimos 2 minutos (°C)</h2><div class="ley" id="lTmpR"></div></div><div class="graf" id="gTmpR"></div></div>
     </div>
     <div class="abajo">
-      <div class="tar"><h2>Temperaturas ahora</h2><div id="rTemp"></div></div>
-      <div class="tar"><h2>Espacio en disco</h2><div id="rEsp"></div></div>
-      <div class="tar"><h2>Programas que más procesador usan</h2><div id="rProc"></div></div>
-      <div class="tar"><div class="fila"><h2>Juego, últimos 7 días</h2></div><div id="rHoras"></div><div class="graf" id="gHorasR"></div><div class="ley juegos" id="lHorasR"></div></div>
-      <div class="tar"><h2>Próximas alarmas</h2><div id="rAlarmas"></div></div>
+      <div class="tar"><h2 data-i="temp">Temperaturas ahora</h2><div id="rTemp"></div></div>
+      <div class="tar"><h2 data-i="discos">Espacio en disco</h2><div id="rEsp"></div></div>
+      <div class="tar"><h2 data-i="procesos">Programas que más procesador usan</h2><div id="rProc"></div></div>
+      <div class="tar"><div class="fila"><h2 data-i="juegos">Juego, últimos 7 días</h2></div><div id="rHoras"></div><div class="graf" id="gHorasR"></div><div class="ley juegos" id="lHorasR"></div></div>
+      <div class="tar"><h2 data-i="alarmas">Próximas alarmas</h2><div id="rAlarmas"></div></div>
     </div>
   </section>
 
   <section id="s-rendimiento" hidden>
     <div class="rej ancha">
-      <div class="tar"><div class="fila"><h2>Uso, últimos 2 minutos</h2><div class="ley" id="lUso"></div></div><div class="graf" id="gUso"></div></div>
-      <div class="tar"><div class="fila"><h2>Temperatura, últimos 2 minutos</h2><div class="ley" id="lTmp"></div></div><div class="graf" id="gTmp"></div></div>
+      <div class="tar"><div class="fila"><h2 data-i="rendimiento">Uso, últimos 2 minutos</h2><div class="ley" id="lUso"></div></div><div class="graf" id="gUso"></div></div>
+      <div class="tar"><div class="fila"><h2 data-i="temp">Temperatura, últimos 2 minutos</h2><div class="ley" id="lTmp"></div></div><div class="graf" id="gTmp"></div></div>
     </div>
     <div class="rej ancha">
-      <div class="tar"><h2>Procesador</h2><div id="pCpu"></div></div>
-      <div class="tar"><h2>Tarjeta gráfica</h2><div id="pGpu"></div></div>
+      <div class="tar"><h2 data-i="cpu" class="t1">Procesador</h2><div id="pCpu"></div></div>
+      <div class="tar"><h2 data-i="gpu" class="t2">Tarjeta gráfica</h2><div id="pGpu"></div></div>
     </div>
-    <div class="tar"><h2 data-mac="Uso por núcleo">Uso por núcleo lógico</h2><div class="nucleos" id="pNuc"></div></div>
-    <div class="tar"><h2 data-mac="Ventiladores">Ventiladores y sensores de la placa base</h2><div id="pPlaca"></div></div>
+    <div class="tar"><h2 data-i="cpu" data-mac="Uso por núcleo">Uso por núcleo lógico</h2><div class="nucleos" id="pNuc"></div></div>
+    <div class="tar"><h2 data-i="ventilador" data-mac="Ventiladores">Ventiladores y sensores de la placa base</h2><div id="pPlaca"></div></div>
   </section>
 
   <section id="s-discos" hidden><div class="rej ancha" id="dLista"></div></section>
 
   <section id="s-internet" hidden>
     <div class="rej">
-      <div class="tar"><div class="fila"><h2>Tráfico ahora</h2><div class="ley" id="lRed"></div></div><div id="iAhora"></div><div class="graf" id="gRed2"></div></div>
-      <div class="tar"><h2>Calidad de la conexión</h2><div id="iPing"></div></div>
-      <div class="tar"><h2>Test de velocidad</h2><div id="iTest"></div>
-        <button id="bTest" style="margin-top:12px">Iniciar test</button>
+      <div class="tar"><div class="fila"><h2 data-i="internet">Tráfico ahora</h2><div class="ley" id="lRed"></div></div><div id="iAhora"></div><div class="graf" id="gRed2"></div></div>
+      <div class="tar"><h2 data-i="pulso">Calidad de la conexión</h2><div id="iPing"></div></div>
+      <div class="tar"><h2 data-i="rendimiento">Test de velocidad</h2><div id="iTest"></div>
+        <button class="pri" id="bTest" style="margin-top:12px">Iniciar test</button>
         <p class="porque">Usa los servidores de Cloudflare durante unos 16 segundos. Con una línea de 1 Gbps puede gastar alrededor de 1 GB por sentido. No lo lances mientras juegas.</p>
         <div id="iTests"></div></div>
     </div>
-    <div class="tar"><div class="fila"><h2>Consumo de datos</h2><div class="ley" id="lCon"></div></div><div class="rej" id="iCons" style="margin-top:10px"></div><p class="porque" id="iDesde"></p></div>
+    <div class="tar"><div class="fila"><h2 data-i="datos">Consumo de datos</h2><div class="ley" id="lCon"></div></div><div class="rej" id="iCons" style="margin-top:10px"></div><p class="porque" id="iDesde"></p></div>
     <div class="rej ancha">
-      <div class="tar"><h2>Por hora, últimas 24 h</h2><div class="graf" id="gHora"></div></div>
-      <div class="tar"><h2>Por día, últimos 30 días</h2><div class="graf" id="gDia"></div></div>
+      <div class="tar"><h2 data-i="historial">Por hora, últimas 24 h</h2><div class="graf" id="gHora"></div></div>
+      <div class="tar"><h2 data-i="dia">Por día, últimos 30 días</h2><div class="graf" id="gDia"></div></div>
     </div>
   </section>
 
   <section id="s-dispositivos" hidden>
     <div class="rej" id="vLista"></div>
-    <div class="tar"><h2>Historial de cambios</h2><div class="tabla" id="vCambios"></div></div>
-    <div class="tar"><div class="fila"><h2>Equipos en mi red local</h2><button id="bLan">Buscar equipos</button></div><div id="vLan"></div></div>
+    <div class="tar"><h2 data-i="historial">Historial de cambios</h2><div class="tabla" id="vCambios"></div></div>
+    <div class="tar"><div class="fila"><h2 data-i="lan">Equipos en mi red local</h2><button id="bLan">Buscar equipos</button></div><div id="vLan"></div></div>
   </section>
 
   <section id="s-juegos" hidden>
     <div class="rej ancha" id="jAhora"></div><p class="porque" id="jNota"></p>
     <div class="filtros" id="jElegir" style="margin:14px 0 0" hidden></div>
     <div class="rej ancha" id="jGraf">
-      <div class="tar"><h2>FPS, últimos 2 minutos</h2><div class="graf" id="gFps"></div></div>
-      <div class="tar"><div class="fila"><h2>Tiempo por fotograma (ms)</h2><div class="ley" id="lMs"></div></div><div class="graf" id="gMs"></div></div>
+      <div class="tar"><h2 data-i="rendimiento">FPS, últimos 2 minutos</h2><div class="graf" id="gFps"></div></div>
+      <div class="tar"><div class="fila"><h2 data-i="historial">Tiempo por fotograma (ms)</h2><div class="ley" id="lMs"></div></div><div class="graf" id="gMs"></div></div>
     </div>
-    <div class="tar"><h2>Partidas guardadas</h2><div class="tabla" id="jPartidas"></div></div>
-    <div class="tar"><h2>¿No detecta un juego?</h2><p class="porque">Ábrelo, elígelo en la lista y márcalo como juego.</p>
-      <div class="filtros" style="margin:12px 0 0"><label>Programa <select id="jSel"></select></label><button id="jMarcar">Marcar como juego</button></div><div id="jExtra"></div></div>
+    <div class="tar"><h2 data-i="juegos">Partidas guardadas</h2><div class="tabla" id="jPartidas"></div></div>
+    <div class="tar"><h2 data-i="buscar">¿No detecta un juego?</h2><p class="porque">Ábrelo, elígelo en la lista y márcalo como juego.</p>
+      <div class="filtros" style="margin:12px 0 0"><label>Programa <select id="jSel"></select></label><button class="pri" id="jMarcar">Marcar como juego</button></div><div id="jExtra"></div></div>
   </section>
 
   <section id="s-horas" hidden>
-    <div class="filtros"><span id="oModos" class="filtros" role="group" aria-label="Periodo" style="margin:0"></span>
+    <div class="filtros"><span id="oModos" class="filtros seg" role="group" aria-label="Periodo" style="margin:0"></span>
       <label class="busca">Buscar juego <input type="search" id="oBuscar" autocomplete="off" placeholder="Escribe un nombre"></label><span id="oFiltro"></span></div>
     <div class="tar sinpl" id="oRes" hidden style="margin-bottom:14px"><div class="fila"><h3 id="oResH"></h3><button id="oCerrar">Cerrar</button></div><div class="tabla" id="oResT"></div></div>
     <div class="filtros"><button id="oAnt" aria-label="Periodo anterior">‹</button><select id="oPer" aria-label="Periodo que se ve"></select><input type="date" id="oDia" aria-label="Día que se ve" hidden><button id="oSig" aria-label="Periodo siguiente">›</button><button id="oHoy">Ir a hoy</button></div>
     <div class="rej" id="oTot"></div>
-    <div class="tar" id="oFicha" hidden><h2 id="oFichaH">Ficha del juego</h2><div id="oFichaD"></div></div>
-    <div class="tar"><h2 id="oTit">Horas</h2><div class="graf" id="gHoras" style="height:220px"></div><div class="ley juegos" id="lHoras"></div><p class="porque">Pulsa una barra para ver esa fecha.</p></div>
+    <div class="tar" id="oFicha" hidden><h2 data-i="juegos" id="oFichaH">Ficha del juego</h2><div id="oFichaD"></div></div>
+    <div class="tar"><h2 data-i="historial" id="oTit">Horas</h2><div class="graf" id="gHoras" style="height:220px"></div><div class="ley juegos" id="lHoras"></div><p class="porque">Pulsa una barra para ver esa fecha.</p></div>
     <div class="rej ancha">
-      <div class="tar"><h2>Clasificación</h2><div class="podio" id="oPodio"></div>
-        <div class="filtros" id="oTopes" role="group" aria-label="Cuántos juegos se ven" style="margin:14px 0 0"><button data-k="10" aria-pressed="true">Top 10</button><button data-k="50" aria-pressed="false">Top 50</button><button data-k="100" aria-pressed="false">Top 100</button><button data-k="100000" aria-pressed="false">Todos</button></div>
+      <div class="tar"><h2 data-i="copa">Clasificación</h2><div class="podio" id="oPodio"></div>
+        <div class="filtros seg" id="oTopes" role="group" aria-label="Cuántos juegos se ven" style="margin:14px 0 0"><button data-k="10" aria-pressed="true">Top 10</button><button data-k="50" aria-pressed="false">Top 50</button><button data-k="100" aria-pressed="false">Top 100</button><button data-k="100000" aria-pressed="false">Todos</button></div>
         <div class="tabla alta" id="oRank"></div><p class="porque" id="oMas"></p></div>
-      <div class="tar" id="oDetT"><h2 id="oDetH">Detalle</h2><div class="tabla alta" id="oDetalle"></div></div>
+      <div class="tar" id="oDetT"><h2 data-i="dia" id="oDetH">Detalle</h2><div class="tabla alta" id="oDetalle"></div></div>
     </div>
     <p class="porque" id="oDesde"></p>
   </section>
 
   <section id="s-alarmas" hidden>
     <div class="rej ancha">
-      <div class="tar"><h2>Nueva cuenta atrás</h2>
+      <div class="tar"><h2 data-i="horas">Nueva cuenta atrás</h2>
         <div class="botones" id="kRapidas"></div>
         <form class="form" id="kCuenta"><label>Horas<input type="number" id="kH" min="0" max="99" value="0"></label><label>Minutos<input type="number" id="kM" min="0" max="59" value="25"></label><label>Segundos<input type="number" id="kS" min="0" max="59" value="0"></label>
-          <label>Nombre (opcional)<input type="text" id="kN" maxlength="60"></label><button>Empezar</button></form><p class="porque" id="kMsg" role="status"></p></div>
-      <div class="tar"><h2>Nueva alarma</h2>
+          <label>Nombre (opcional)<input type="text" id="kN" maxlength="60"></label><button class="pri">Empezar</button></form><p class="porque" id="kMsg" role="status"></p></div>
+      <div class="tar"><h2 data-i="alarmas">Nueva alarma</h2>
         <form class="form" id="kAlarma"><label>Hora<input type="time" id="kT" required></label><label>Nombre (opcional)<input type="text" id="kAN" maxlength="60"></label>
-          <div style="flex-basis:100%"><div class="sec" style="margin-bottom:6px">Repetir (sin marcar ninguno, suena una sola vez)</div><div class="botones" style="margin:0" id="kDias"></div></div><button>Crear alarma</button></form><p class="porque" id="kAMsg" role="status"></p></div>
+          <div style="flex-basis:100%"><div class="sec" style="margin-bottom:6px">Repetir (sin marcar ninguno, suena una sola vez)</div><div class="botones" style="margin:0" id="kDias"></div></div><button class="pri">Crear alarma</button></form><p class="porque" id="kAMsg" role="status"></p></div>
     </div>
     <div class="rej ancha">
-      <div class="tar"><h2>Cuentas atrás</h2><div id="kLCuenta"></div></div>
-      <div class="tar"><h2>Alarmas</h2><div id="kLAlarma"></div></div>
+      <div class="tar"><h2 data-i="horas">Cuentas atrás</h2><div id="kLCuenta"></div></div>
+      <div class="tar"><h2 data-i="alarmas">Alarmas</h2><div id="kLAlarma"></div></div>
     </div>
-    <div class="tar"><h2>Sonido</h2><p class="porque">Suena desde el propio panel, aunque el navegador esté cerrado o estés en un juego. El panel tiene que estar en marcha (<span data-mac="icono de la barra de menús">icono junto al reloj</span>) y el <span data-mac="Mac">PC</span> encendido, sin suspender. Usa el volumen <span data-mac="del Mac">de Windows</span> y calla solo a los 3 minutos.</p><button id="kProbar" style="margin-top:12px">Probar sonido</button><p class="porque" id="kErr"></p></div>
+    <div class="tar"><h2 data-i="sonido">Sonido</h2><p class="porque">Suena desde el propio panel, aunque el navegador esté cerrado o estés en un juego. El panel tiene que estar en marcha (<span data-mac="icono de la barra de menús">icono junto al reloj</span>) y el <span data-mac="Mac">PC</span> encendido, sin suspender. Usa el volumen <span data-mac="del Mac">de Windows</span> y calla solo a los 3 minutos.</p><button id="kProbar" style="margin-top:12px">Probar sonido</button><p class="porque" id="kErr"></p></div>
+  </section>
+
+  <section id="s-calculadora" hidden>
+    <div class="calc">
+      <div><div class="tar"><h2 data-i="calculadora">Calculadora</h2>
+        <div class="pantalla"><div class="sec" id="cArriba"></div><div id="cGrande" role="status">0</div></div>
+        <p class="porque" id="cMsg" role="status" hidden></p>
+        <div id="cTeclas"></div>
+        <div class="botones"><button id="cPegar">Pegar</button><button id="cCopiar">Copiar resultado</button></div>
+        <div class="form"><label>Formato de los números<select id="cFmt"><option value=",">1.234,56 (coma decimal)</option><option value=".">1,234.56 (punto decimal)</option></select></label>
+          <label style="display:block;padding:8px 0;color:var(--tinta)"><input type="checkbox" id="cSon"> Sonido</label></div>
+      </div></div>
+      <div>
+        <div class="tar"><h2 data-i="pct">Porcentajes rápidos</h2>
+          <p class="porque" id="cBase"></p>
+          <div class="botones seg" id="cModos"></div><div id="cChips"></div>
+          <form class="form" id="cOtro"><label>Otro porcentaje<input type="text" id="cP" inputmode="decimal" autocomplete="off" style="width:110px"></label><button class="pri">Aplicar</button></form>
+        </div>
+        <div class="tar"><h2 data-i="comparar">Comparar dos números</h2>
+          <form class="form" id="cComp"><label>Primero (A)<input type="text" id="cA" inputmode="decimal" autocomplete="off" style="width:140px"></label><label>Segundo (B)<input type="text" id="cB" inputmode="decimal" autocomplete="off" style="width:140px"></label>
+            <button value="es">Qué % es A de B</button><button value="var">Cuánto cambia de A a B</button></form><p id="cCompR" role="status" style="margin:10px 0 0"></p>
+        </div>
+        <div class="tar"><div class="fila"><h2 data-i="lista">Registro de hoy</h2></div>
+          <div class="botones"><button id="cExp">Exportar en TXT</button><button id="cBor">Borrar</button></div>
+          <p class="porque" id="cErr" role="status">Al terminar el día se te pregunta si quieres exportarlo o borrarlo. Nunca se borra sin preguntar.</p>
+          <div class="tabla" id="cLista"></div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section id="s-descargas" hidden>
     <div id="wAvisos"></div><div class="rej ancha" id="wLista"></div>
-    <div class="tar"><h2>Descargas anteriores</h2><div class="tabla" id="wHist"></div></div>
+    <div class="tar"><h2 data-i="descargas">Descargas anteriores</h2><div class="tabla" id="wHist"></div></div>
   </section>
 
   <section id="s-procesos" hidden>
-    <div class="rej ancha"><div class="tar"><h2>Más procesador</h2><div class="tabla" id="oCpu"></div></div><div class="tar"><h2>Más memoria</h2><div class="tabla" id="oRam"></div></div><div class="tar"><h2>Más disco</h2><div class="tabla" id="oDisco"></div></div></div>
+    <div class="rej ancha"><div class="tar"><h2 data-i="cpu">Más procesador</h2><div class="tabla" id="oCpu"></div></div><div class="tar"><h2 data-i="ram">Más memoria</h2><div class="tabla" id="oRam"></div></div><div class="tar"><h2 data-i="discos">Más disco</h2><div class="tabla" id="oDisco"></div></div></div>
     <p class="porque" id="oNota"></p>
   </section>
 
   <section id="s-historial" hidden>
-    <div class="filtros"><span id="hRangos" class="filtros" style="margin:0"></span>
+    <div class="filtros"><span id="hRangos" class="filtros seg" style="margin:0"></span>
       <label>Disco <select id="hDisco"></select></label><button id="hTabla" aria-pressed="false">Ver como tabla</button></div>
     <p class="porque" style="margin:0 0 14px">Media de cada intervalo; al pasar el ratón verás también el máximo. Los huecos son momentos con el panel cerrado o sin lectura del sensor.</p>
     <div class="rej ancha" id="hGraf"></div>
+    <h2 class="apartado" data-i="rayo">Consumo eléctrico y coste estimado</h2>
+    <p class="porque" id="zErr" role="status"></p>
+    <div class="filtros"><span id="zModos" class="filtros seg" role="group" aria-label="Periodo del consumo" style="margin:0"></span>
+      <button id="zAnt" aria-label="Periodo anterior">‹</button><select id="zPer" aria-label="Periodo que se ve"></select><input type="date" id="zDia" aria-label="Día que se ve" hidden><button id="zSig" aria-label="Periodo siguiente">›</button><button id="zHoy">Ir a hoy</button></div>
+    <div class="tar"><div class="fila"><h2 data-i="datos" id="zTit">Coste por día</h2><span id="zUnidad" class="filtros seg" role="group" aria-label="Unidad" style="margin:0"><button data-u="eur">Euros</button><button data-u="kwh">kWh</button></span></div>
+      <div class="rej" id="zTot" style="margin-top:14px"></div><div class="graf" id="gZ" style="height:240px"></div><div class="ley juegos" id="lZ"></div><p class="porque" id="zNota"></p></div>
+    <div class="rej ancha">
+      <div class="tar"><h2 data-i="dia" id="zTabH">Días registrados</h2><div class="tabla alta" id="zTabla"></div></div>
+      <div class="tar"><h2 data-i="rayo">Ahora y esta sesión</h2><div id="zAhora"></div></div>
+      <div class="tar"><h2 data-i="ajustes">Datos para el cálculo</h2><form id="zForm"></form></div>
+    </div>
+    <p class="porque">Es una estimación, no lo que marca el contador. Los vatios del procesador y de la tarjeta gráfica se miden cada segundo, así que ya dependen del uso; los monitores y el resto del <span data-mac="Mac">PC</span> se calculan con los valores de «Datos para el cálculo». No incluye la potencia contratada ni otros aparatos. Un monitor apagado con su botón puede seguir contando. Una sesión termina cuando el <span data-mac="Mac">equipo</span> pasa más de 10 minutos apagado, suspendido o con el programa cerrado. Estos datos no se borran con el tiempo.</p>
   </section>
 
   <section id="s-avisos" hidden>
     <div class="rej ancha">
-      <div class="tar"><h2>Cuándo avisar</h2><form id="aForm"></form></div>
-      <div class="tar"><h2 data-mac="Notificaciones de macOS">Notificaciones de Windows</h2><p class="porque" id="aNotTxt"></p><button id="aNot" style="margin-top:12px">Activar notificaciones</button></div>
+      <div class="tar"><h2 data-i="ajustes">Cuándo avisar</h2><form id="aForm"></form></div>
+      <div class="tar"><h2 data-i="avisos" data-mac="Notificaciones de macOS">Notificaciones de Windows</h2><p class="porque" id="aNotTxt"></p><button class="pri" id="aNot" style="margin-top:12px">Activar notificaciones</button></div>
     </div>
-    <div class="tar"><h2>Registro de avisos</h2><p class="porque">Aquí quedan guardados todos, también los que quitas de la parte de arriba.</p><div class="tabla" id="aLista"></div></div>
+    <div class="tar"><h2 data-i="lista">Registro de avisos</h2><p class="porque">Aquí quedan guardados todos, también los que quitas de la parte de arriba.</p><div class="tabla" id="aLista"></div></div>
   </section>
 </main>
 <div id="pista" hidden></div>
@@ -277,6 +420,15 @@ th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--linea)}
 const MAC=/Mac/.test(navigator.platform),EQ=MAC?"Mac":"PC",SO=MAC?"macOS":"Windows";  // la página solo se abre en el propio equipo
 const $=id=>document.getElementById(id);
 if(MAC)for(const e of document.querySelectorAll("[data-mac]"))e.textContent=e.dataset.mac;
+/* Iconos dibujados aquí mismo */
+const ICO={pulso:"M2 12h4l3-8 5 16 3-8h5",resumen:"M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z",rendimiento:"M4 18a9 9 0 1 1 16 0M12 14l4-5M12 14v.01",discos:"M4 6c0-4 16-4 16 0s-16 4-16 0zM4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0",internet:"M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4",dispositivos:"M3 5h18v11H3zM9 20h6M12 16v4",
+juegos:"M7 7h10a5 5 0 0 1 5 6l-.6 3a2.6 2.6 0 0 1-4.6 1L15 15H9l-1.800 2a2.600 2.600 0 0 1-4.600-1L2 13a5 5 0 0 1 5-6zM8 9.500v3M6.500 11h3M16 11h.01",horas:"M7 3h10M7 21h10M8 3v4l4 5 4-5V3M8 21v-4l4-5 4 5v4",descargas:"M12 3v12M7 10l5 5 5-5M4 20h16",procesos:"M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",historial:"M4 4v16h16M8 15l4-5 3 3 5-7",alarmas:"M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9v4l3 2M3 6l3-3M21 6l-3-3",calculadora:"M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01",avisos:"M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20.500h4",
+cpu:"M6 6h12v12H6zM10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4",gpu:"M3 3v18M3 6h18v10H3M7 16v3h7v-3M15 8.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM7 9v4",ram:"M3 7h18v9H3zM7 10v3M12 10v3M17 10v3M6 16v3M10 16v3M14 16v3M18 16v3",temp:"M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v8",ventilador:"M12 12c0-4-1-8 2-8s4 4-2 8zM12 12c4 0 8-1 8 2s-4 4-8-2zM12 12c0 4 1 8-2 8s-4-4 2-8zM12 12c-4 0-8 1-8-2s4-4 8 2z",
+datos:"M5 20v-7M12 20V4M19 20v-11",dia:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",lan:"M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4",buscar:"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5",copa:"M7 4h10v6a5 5 0 0 1-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 15v5M8 20h8",sonido:"M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11",pct:"M19 5L5 19M7 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM17 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",comparar:"M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4",lista:"M5 3h14v18H5zM9 8h6M9 12h6M9 16h4",ajustes:"M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
+audio:"M4 15v-3a8 8 0 0 1 16 0v3M4 14h4v6H4zM16 14h4v6h-4z",rayo:"M13 2L5 14h6l-1 8 8-12h-6z",usb:"M7 9h10v7a5 5 0 0 1-10 0zM9 9V3h6v6",bluetooth:"M7 7l10 10-5 4V3l5 4L7 17"};
+const ico=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
+for(const e of document.querySelectorAll("[data-i]"))e.insertAdjacentHTML("afterbegin",ico(e.dataset.i));
+for(const a of document.querySelectorAll("nav a"))a.insertAdjacentHTML("afterbegin",ico(a.hash.slice(1)));
 const C1="#338ced",C2="#e24d8b";
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmts={};
@@ -357,7 +509,7 @@ class Grafica{
     const uno=this.op.juegos?this.trozo(e.clientY-r.top):null;this.sel=uno&&uno.nombre;this.pintar();
     const ts=this.d.t[this.i],P=$("pista"),f=v=>v==null?"sin datos":this.op.fmt?this.op.fmt(v):n(v,this.op.dec??0)+" "+this.op.unidad;
     P.innerHTML=this.op.juegos?this.pistaJuegos(uno):`<div class="sec">${this.op.etq?this.op.etq(ts):this.op.vivo?new Date(ts*1000).toLocaleTimeString("es-ES"):fecha(ts)}</div>`+
-      this.d.series.map(s=>`<div class="ley" style="color:var(--tinta)"><span><i style="background:${s.color}"></i>${esc(s.nombre)}: ${f(s.v[this.i])}${s.max&&s.max[this.i]!=null?` (máx. ${f(s.max[this.i])})`:""}</span></div>`).join("");
+      this.d.series.map(s=>`<div class="ley" style="color:var(--tinta)"><span><i style="background:${s.color}"></i>${esc(s.nombre)}: ${f(s.v[this.i])}${s.max&&s.max[this.i]!=null?` (máx. ${f(s.max[this.i])})`:""}</span></div>`).join("")+(this.op.total&&this.d.series.some(s=>s.v[this.i]!=null)?`<div class="sec">Total: ${f(this.d.series.reduce((a,s)=>a+(s.v[this.i]||0),0))}</div>`:"");
     P.hidden=false;
     P.style.left=P.style.top="0";const an=P.offsetWidth,W=document.documentElement.clientWidth;
     P.style.left=Math.max(8,e.clientX+18+an+8<=W?e.clientX+18:e.clientX-18-an>=8?e.clientX-18-an:W-an-8)+"px";
@@ -384,9 +536,9 @@ class Grafica{
     const Y=v=>z.a+al*(1-Math.min(v,mx)/mx);
     x.font='12px "Segoe UI",sans-serif';x.lineWidth=1;
     if(!this.op.mini){
-      x.fillStyle="#a3a3a3";x.textAlign="right";x.textBaseline="middle";
+      x.fillStyle="#a1a8b5";x.textAlign="right";x.textBaseline="middle";
       for(const f of[0,.5,1]){
-        const y=Math.round(Y(mx*f))+.5;x.strokeStyle=f?"#303030":"#474747";
+        const y=Math.round(Y(mx*f))+.5;x.strokeStyle=f?"#282d37":"#3b4250";
         x.beginPath();x.moveTo(z.l,y);x.lineTo(z.w-z.r,y);x.stroke();
         const v=mx*f;x.fillText(this.op.eje?this.op.eje(v):n(v,v&&v<10&&v%1?1:0),z.l-7,y);
       }
@@ -410,7 +562,7 @@ class Grafica{
       }
       x.globalAlpha=1;return;
     }
-    if(this.i!=null&&this.i<k){const cx=this.posX(this.i);x.strokeStyle="#6a6a6a";x.beginPath();x.moveTo(cx,z.a);x.lineTo(cx,z.h-z.b);x.stroke()}
+    if(this.i!=null&&this.i<k){const cx=this.posX(this.i);x.strokeStyle="#6b7486";x.beginPath();x.moveTo(cx,z.a);x.lineTo(cx,z.h-z.b);x.stroke()}
     for(const s of series){
       x.strokeStyle=x.fillStyle=s.color;x.lineWidth=2;x.lineJoin="round";x.beginPath();let abierto=false;
       for(let i=0;i<k;i++){
@@ -421,20 +573,20 @@ class Grafica{
       }
       x.stroke();
       if(this.op.area){  // relleno suave bajo cada tramo con datos
-        const gr=x.createLinearGradient(0,z.a,0,z.h-z.b);gr.addColorStop(0,s.color+"55");gr.addColorStop(1,s.color+"00");x.fillStyle=gr;
+        const gr=x.createLinearGradient(0,z.a,0,z.h-z.b);gr.addColorStop(0,s.color+(this.op.mini?"55":"38"));gr.addColorStop(1,s.color+"00");x.fillStyle=gr;
         for(let i=0;i<k;i++){if(s.v[i]==null)continue;let j=i;while(j+1<k&&s.v[j+1]!=null)j++;
           if(j>i){x.beginPath();x.moveTo(this.posX(i),Y(0));for(let q=i;q<=j;q++)x.lineTo(this.posX(q),Y(s.v[q]));x.lineTo(this.posX(j),Y(0));x.fill()}i=j}
         x.fillStyle=x.strokeStyle=s.color}
-      if(this.i!=null&&s.v[this.i]!=null){x.beginPath();x.arc(this.posX(this.i),Y(s.v[this.i]),4,0,7);x.fill();x.strokeStyle="#191919";x.stroke()}
+      if(this.i!=null&&s.v[this.i]!=null){x.beginPath();x.arc(this.posX(this.i),Y(s.v[this.i]),4,0,7);x.fill();x.strokeStyle="#15181e";x.stroke()}
     }
   }
 }
 const G={};
 const vivo=(id,op)=>G[id]=new Grafica($(id),{vivo:true,...op});
 vivo("gCpu",{mini:1,area:1,max:100,unidad:"%"});vivo("gGpu",{mini:1,area:1,max:100,unidad:"%"});vivo("gRam",{mini:1,area:1,max:100,unidad:"%"});
-vivo("gRed",{mini:1,area:1,unidad:"Mbps",dec:2});vivo("gRed2",{unidad:"Mbps",dec:2});
-vivo("gUso",{max:100,unidad:"%"});vivo("gTmp",{max:100,unidad:"°C",vacio:"Sin lecturas"});
-vivo("gFps",{unidad:"FPS",minMax:60,vacio:"Sin mediciones"});vivo("gMs",{unidad:"ms",dec:1,vacio:"Sin mediciones"});leyenda("lMs",["Media","Peor"]);
+vivo("gRed",{mini:1,area:1,unidad:"Mbps",dec:2});vivo("gRed2",{area:1,unidad:"Mbps",dec:2});
+vivo("gUso",{area:1,max:100,unidad:"%"});vivo("gTmp",{area:1,max:100,unidad:"°C",vacio:"Sin lecturas"});
+vivo("gFps",{area:1,unidad:"FPS",minMax:60,vacio:"Sin mediciones"});vivo("gMs",{unidad:"ms",dec:1,vacio:"Sin mediciones"});leyenda("lMs",["Media","Peor"]);
 const ejeB=v=>v>=1e9?n(v/1e9,v<1e10&&v%1e9?1:0)+" GB":v>=1e6?n(v/1e6)+" MB":v?n(v/1e3)+" kB":"0";
 G.gHora=new Grafica($("gHora"),{barras:1,fmt:bytes,eje:ejeB,minMax:1e6,etqEje:hora,etq:t=>fecha(t)});
 const dia=t=>new Date(t*1000).toLocaleDateString("es-ES",{day:"numeric",month:"short"});
@@ -477,7 +629,7 @@ const fallo=k=>D.errores[k]?`<p class="porque">Motivo: ${esc(D.errores[k])}</p>`
 const pintar={
   resumen(){
     const{cpu:c,gpu:g,ram:r,red:w}=D;
-    const anillo=(id,v,color,f,k)=>poner(id,`<svg viewBox="0 0 104 104" role="img" aria-label="${v==null?"No disponible":n(v)+" %"}"><circle cx="52" cy="52" r="46"/>${v>=.5?`<circle class="v" cx="52" cy="52" r="46" pathLength="100" stroke-dasharray="${Math.min(100,v)} 100" transform="rotate(-90 52 52)" style="stroke:${color}"/>`:""}<text x="52" y="61">${v==null?"—":n(v)+" %"}</text></svg><div style="min-width:0;flex:1">${dl(f)}${fallo(k)}</div>`);
+    const anillo=(id,v,color,f,k)=>poner(id,`<svg viewBox="0 0 104 104" role="img" aria-label="${v==null?"No disponible":n(v)+" %"}"><circle cx="52" cy="52" r="46"/>${v>=.5?`<circle class="v" cx="52" cy="52" r="46" pathLength="100" stroke-dasharray="${Math.min(100,v)} 100" transform="rotate(-90 52 52)" style="stroke:${color}"/>`:""}<text x="52" y="57">${v==null?"—":n(v)+" %"}</text><text x="52" y="73">en uso</text></svg><div style="min-width:0;flex:1">${dl(f)}${fallo(k)}</div>`);
     anillo("rCpu",c.uso,C1,[["Temperatura",eTemp(c.temp,"cpu_temp")],["Consumo",con(c.vatios,"W")],["Frecuencia",c.mhz?n(c.mhz/1000,2)+" GHz":ND]],"cpu");
     anillo("rGpu",g.uso,C2,[["Temperatura",eTemp(g.temp,"gpu_temp")],["Consumo",con(g.vatios,"W")],vram(g)],"gpu");
     anillo("rRam",r.pct,C1,[["En uso",r.total?gib(r.usada)+" GB":ND],["Libre",r.total?gib(r.total-r.usada)+" GB":ND],["Total",r.total?gib(r.total)+" GB":ND]],"ram");
@@ -517,7 +669,7 @@ const pintar={
       if(m)f.push(["Vida útil gastada",n(m.desgaste)+" %"],["Total escrito",n(m.escrito_tb,1)+" TB"],["Horas encendido",n(m.horas)],["Errores de datos",m.errores?est("mal",n(m.errores)):"0"],["Apagados bruscos",n(m.apagones)]);
       else{if(d.horas!=null)f.push(["Horas encendido",n(d.horas)]);if(d.errores_sin_corregir!=null)f.push(["Errores sin corregir",d.errores_sin_corregir?est("ojo",n(d.errores_sin_corregir)):"0"])}
       const mb=v=>v==null?ND:n(v,1)+" <small>MB/s</small>";
-      return{k:d.id,cab:`<h2>${esc(d.nombre)}</h2><span class="sec">${[d.tipo,d.bus,bytes(d.tam)].filter(Boolean).join(" · ")}</span>`,html:`
+      return{k:d.id,cab:`<h2>${ico("discos")}${esc(d.nombre)}</h2><span class="sec">${[d.tipo,d.bus,bytes(d.tam)].filter(Boolean).join(" · ")}</span>`,html:`
       <div class="dos"><div><div class="num">${mb(d.lectura)}</div><div class="sec">Lectura</div></div><div><div class="num">${mb(d.escritura)}</div><div class="sec">Escritura</div></div></div>
       ${d.unidades.map(espacio).join("")}${dl(f)}${d.temp==null?`<p class="porque">Temperatura: ${MAC?"macOS no la ofrece a otros programas, ni tampoco el desgaste.":D.sistema.admin?"este disco no la comunica.":"este modelo no la da sin permisos de administrador. Prueba a abrir el panel como administrador."}</p>`:""}
       ${d.errores_sin_corregir?`<p class="porque">El disco ha tenido errores que no pudo corregir. Aunque su salud figure como correcta, guarda copia de lo importante.</p>`:""}
@@ -543,15 +695,16 @@ const pintar={
     const s=$("hDisco"),k=D.discos.map(d=>d.id).join();
     if(s._k!==k){s._k=k;const v=s.value;s.innerHTML=D.discos.map(d=>`<option value="${d.id}">${esc(d.nombre)}</option>`).join("");const ini=D.discos.some(d=>d.id==v)?v:D.discos.find(d=>d.unidades.some(u=>u.letra=='C'||u.letra=='/'))?.id;if(ini)s.value=ini;pintar.tHist=0}
     if(Date.now()-(pintar.tHist||0)>(rango=="1h"?15000:120000)){pintar.tHist=Date.now();cargarHistorial()}
+    zVivo();if(Date.now()-(pintar.tZ||0)>30000){pintar.tZ=Date.now();cargarEnergia()}
   },
   avisos(){if(Date.now()-(pintar.tAv||0)>10000){pintar.tAv=Date.now();cargarAvisos()}}
 };
 Object.assign(pintar,{
   dispositivos(){
-    const g=[["Monitores",["Monitor"]],["Audio",["Salida de audio","Micrófono"]],["USB",["USB"]],["Mandos",["Mando"]],["Bluetooth",["Bluetooth"]]];
+    const g=[["Monitores",["Monitor"]],["Audio",["Salida de audio","Micrófono"]],["USB",["USB"]],["Mandos",["Mando"]],["Bluetooth",["Bluetooth"]]],iD={Monitores:"dispositivos",Audio:"audio",USB:"usb",Mandos:"juegos",Bluetooth:"bluetooth"};
     const vacio={Mandos:"Ningún mando conectado. Aparecerá aquí al encenderlo.",Bluetooth:"Ningún dispositivo Bluetooth conectado."};
     poner("vLista",g.map(([t,ks])=>{const f=D.dispositivos.filter(d=>ks.includes(d.tipo));
-      return`<div class="tar"><h2>${t}</h2>${f.length?"<dl>"+f.map(d=>`<dt class="largo">${esc(d.nombre)}</dt><dd>${d.conectado?est("bien","Conectado"):`<span class="est nd">Desconectado</span>`}</dd>`).join("")+"</dl>":`<p class="porque">${vacio[t]||"Nada detectado."}</p>`}</div>`}).join("")+fallo("dispositivos"));
+      return`<div class="tar"><h2>${ico(iD[t])}${t}</h2>${f.length?"<dl>"+f.map(d=>`<dt class="largo">${esc(d.nombre)}</dt><dd>${d.conectado?est("bien","Conectado"):`<span class="est nd">Desconectado</span>`}</dd>`).join("")+"</dl>":`<p class="porque">${vacio[t]||"Nada detectado."}</p>`}</div>`}).join("")+fallo("dispositivos"));
     const l=D.lan;$("bLan").disabled=l.buscando;
     poner("vLan",l.buscando?'<p class="porque">Buscando, tarda unos segundos…</p>':l.error?`<p class="porque">No se pudo buscar: ${esc(l.error)}.</p>`:!l.ts?'<p class="porque">Pulsa «Buscar equipos». Envía un ping a cada dirección de tu red de casa y solo se hace cuando tú lo pides.</p>':
       `<div class="tabla"><table><tr><th>Dirección</th><th>Nombre</th><th>MAC</th></tr>${l.equipos.map(e=>`<tr><td>${e.ip}</td><td>${e.papel?e.papel+(e.nombre?" ("+esc(e.nombre)+")":""):e.nombre?esc(e.nombre):'<span class="nd">No da su nombre</span>'}</td><td>${e.mac||"—"}${e.mac_privada?' <span class="sec">privada</span>':""}</td></tr>`).join("")}</table></div>
@@ -560,11 +713,11 @@ Object.assign(pintar,{
   },
   juegos(){
     const js=D.juegos||[],varios=js.length>1,v=(x,u)=>x==null?ND:n(x)+" "+u;
-    const uno=j=>{const p=j.picos;return{k:j.exe,cab:`<h2>${esc(j.nombre)}</h2>${varios?`<span class="sec">${j.principal?"Jugando":"De fondo"}</span>`:""}`,html:`<div class="sec">${esc(j.exe)}, desde las ${hora(j.inicio)}</div>
+    const uno=j=>{const p=j.picos;return{k:j.exe,cab:`<h2>${ico("juegos")}${esc(j.nombre)}</h2>${varios?`<span class="sec">${j.principal?"Jugando":"De fondo"}</span>`:""}`,html:`<div class="sec">${esc(j.exe)}, desde las ${hora(j.inicio)}</div>
       <div class="dos"><div><div class="num">${j.fps==null?ND:n(j.fps)+" <small>FPS</small>"}</div><div class="sec">Ahora</div></div><div><div class="num">${j.ms==null?ND:n(j.ms,1)+" <small>ms</small>"}</div><div class="sec">Por fotograma</div></div></div>${j.motivo?`<p class="porque">${esc(j.motivo)}</p>`:""}
       ${j.resumen.media?dl([["FPS medios de la partida",n(j.resumen.media)],["1 % más bajo",n(j.resumen.bajo1)]]):""}
       <h3 style="margin-top:16px">Picos del ${EQ} en esta partida</h3>${Object.keys(p).length?dl([["Procesador",v(p.cpu,"%")],["Temperatura del procesador",v(p.cpu_temp,"°C")],["Tarjeta gráfica",v(p.gpu,"%")],["Temperatura de la gráfica",v(p.gpu_temp,"°C")],["Consumo de la gráfica",v(p.gpu_w,"W")],...(MAC?[]:[["VRAM",v(p.vram,"%")]]),["RAM",v(p.ram,"%")]]):'<p class="porque">Empezarán a contar cuando pases a este juego.</p>'}`}};
-    tarjetas("jAhora",js.map(uno),`<div class="tar"><h2>Ningún juego en marcha</h2><p class="porque">Al abrir uno aparecerán aquí ${MAC?"":"sus FPS y "}los picos de la partida.${D.sistema.admin?"":" Para medir FPS, abre el panel como administrador."}</p>${fallo("juegos")}${fallo("fps")}</div>`);
+    tarjetas("jAhora",js.map(uno),`<div class="tar"><h2>${ico("juegos")}Ningún juego en marcha</h2><p class="porque">Al abrir uno aparecerán aquí ${MAC?"":"sus FPS y "}los picos de la partida.${D.sistema.admin?"":" Para medir FPS, abre el panel como administrador."}</p>${fallo("juegos")}${fallo("fps")}</div>`);
     poner("jNota",varios?"Los picos y los FPS medios se apuntan solo al juego que tienes delante, para que el de fondo no los mezcle.":"");
     const j=js.find(x=>x.id==jVer)||js.find(x=>x.principal)||js[0];
     $("jGraf").hidden=!j;$("jGraf").style.display=j?"":"none";
@@ -580,11 +733,11 @@ Object.assign(pintar,{
     poner("wAvisos",[...w.avisos,...w.errores].map(a=>`<div class="tar" style="margin-bottom:14px">${esc(a)}</div>`).join(""));
     const dur=s=>s>=3600?`${Math.floor(s/3600)} h ${Math.round(s%3600/60)} min`:s>=60?`${Math.round(s/60)} min`:s+" s";
     tarjetas("wLista",w.lista.map(d=>{const p=d.total?100*d.hecho/d.total:null;
-      return{k:d.programa+"/"+d.nombre,cab:`<h2 class="largo">${esc(d.nombre)}</h2><span class="sec">${esc(d.programa)}</span>`,html:`
+      return{k:d.programa+"/"+d.nombre,cab:`<h2 class="largo">${ico("descargas")}${esc(d.nombre)}</h2><span class="sec">${esc(d.programa)}</span>`,html:`
       <div class="dos"><div><div class="num">${d.mbs==null?(d.estado=="en cola"?'<small>En cola o en pausa</small>':ND):d.estado=="parada"?"<small>Parada</small>":n(d.mbs,1)+" <small>MB/s</small>"}</div><div class="sec">Velocidad</div></div>
       <div><div class="num">${p==null?bytes(d.hecho):n(p,1)+" <small>%</small>"}</div><div class="sec">${p==null?"Descargado":bytes(d.hecho)+" de "+bytes(d.total)}</div></div></div>${p==null?"":barra(p)}
       ${dl([["Tiempo restante",d.segundos==null?ND:dur(d.segundos)],[MAC?"Libre en el disco":"Libre en "+d.destino.slice(0,2),d.libre==null?ND:bytes(d.libre)+(d.cabe===false?" "+est("mal","No cabe"):"")]])}${d.motivo?`<p class="porque">${esc(d.motivo)}</p>`:""}`}}),
-      `<div class="tar"><h2>No hay descargas en curso</h2><p class="porque">Vigila los navegadores (${w.carpetas.length>1?"carpetas":"carpeta"} ${w.carpetas.map(c=>esc({Downloads:"Descargas"}[c.split(/[\\/]/).pop()]||c.split(/[\\/]/).pop())).join(" y ")}), Steam y qBittorrent. Las de Epic, Battle.net, EA, GOG y Ubisoft no se pueden leer.</p></div>`);
+      `<div class="tar"><h2>${ico("descargas")}No hay descargas en curso</h2><p class="porque">Vigila los navegadores (${w.carpetas.length>1?"carpetas":"carpeta"} ${w.carpetas.map(c=>esc({Downloads:"Descargas"}[c.split(/[\\/]/).pop()]||c.split(/[\\/]/).pop())).join(" y ")}), Steam y qBittorrent. Las de Epic, Battle.net, EA, GOG y Ubisoft no se pueden leer.</p></div>`);
     const k=w.lista.length+"|"+(D.noticias.at(-1)?.id||0);if(pintar.kW!==k){pintar.kW=k;cargarDescargas()}
   },
   procesos(){
@@ -711,7 +864,7 @@ function dibujarHoras(){
   if(modo!="t"){const a=rangoP(modo,ancla,-1),v=sumar(de(en(a)));if(modo=="d")t.push(["Día anterior",v>=30?durar(v):"—",""]);else t[0][2]+=`<br>${{s:"Semana",m:"Mes",a:"Año"}[modo]} anterior: ${v>=30?durar(v):a[1]<=prim?"sin registro":"nada"}`}
   poner("oTot",t.map(([a,b,c])=>`<div class="tar"><h2>${a}</h2><div class="num largo">${b}</div><div class="sec">${c}</div></div>`).join(""));
   // Gráfica
-  const bs=barrasDe();$("oTit").textContent=(juegoSel?juegoSel+", ":"Horas ")+{d:"por día",m:"por mes",a:"por año"}[cubo]+(modo=="d"?" de esa semana":"");barrasH("gHoras","lHoras",bs,de(horas),colorV);
+  const bs=barrasDe();$("oTit").lastChild.data=(juegoSel?juegoSel+", ":"Horas ")+{d:"por día",m:"por mes",a:"por año"}[cubo]+(modo=="d"?" de esa semana":"");barrasH("gHoras","lHoras",bs,de(horas),colorV);
   // Clasificación
   poner("oPodio",rank.slice(0,3).map(([j,v],i)=>`<div class="pod p${i+1}"><div class="largo">${bJ(j)}</div><div class="sec">${durar(v[0])}</div><div class="esc" style="border-color:${colorDe(j)}">${i+1}</div></div>`).join("")||'<p class="porque">Sin horas en este periodo.</p>');
   $("oTopes").hidden=rank.length<=10;$("oMas").textContent=rank.length>tope?`Se ven ${tope} de ${n(rank.length)} juegos.`:rank.length?n(rank.length)+(rank.length==1?" juego.":" juegos."):"";
@@ -722,11 +875,11 @@ function dibujarHoras(){
   if(modo!="d"){const det=[];
     for(let i=bs.length-2;i>=0;i--){const x=en([bs[i],bs[i+1]],f),q=porJuego(x);if(!q.length)continue;const s=q.reduce((a,y)=>a+y[1][0],0);
       det.push(juegoSel?[bF(cubo,bs[i]),durar(s),durar(q[0][1][1])]:[bF(cubo,bs[i]),durar(s),bJ(q[0][0])+`<div class="sec">${durar(q[0][1][0])}</div>`,n(q.length)])}
-    $("oDetH").textContent={d:"Días registrados",m:"Meses registrados",a:"Años registrados"}[cubo];
+    $("oDetH").lastChild.data={d:"Días registrados",m:"Meses registrados",a:"Años registrados"}[cubo];
     poner("oDetalle",tablaDe([{d:"Día",m:"Mes",a:"Año"}[cubo],"Jugado",...(juegoSel?["Delante"]:["Más jugado","Juegos"])],det,"Sin horas en este periodo."))}
   // Ficha del juego elegido, con todo su registro
   $("oFicha").hidden=!juegoSel;
-  if(juegoSel){const x=de(horas),d=x.filter(y=>y[4]>=30),md=mejor(x,"d"),mm=mejor(x,"m"),L={day:"numeric",month:"long",year:"numeric"};$("oFichaH").textContent=juegoSel+", todo el registro";
+  if(juegoSel){const x=de(horas),d=x.filter(y=>y[4]>=30),md=mejor(x,"d"),mm=mejor(x,"m"),L={day:"numeric",month:"long",year:"numeric"};$("oFichaH").lastChild.data=juegoSel+", todo el registro";
     poner("oFichaD",dl([["Total",durar(sumar(x))],["Con la ventana delante",durar(sumar(x,3))],["Días jugados",n(d.length)],["Primera vez",d.length?fd(d[0][0],L):"—"],["Última vez",d.length?fd(d.at(-1)[0],L):"—"],["Mes con más horas",mm?bF("m",mm[0])+" "+durar(mm[1]):"—"],["Día con más horas",md?bF("d",md[0])+" "+durar(md[1]):"—"]]))}
   buscarJuego();plegables();
   poner("oDesde","El registro se guarda día a día y no se borra con el tiempo. Cuenta todo el tiempo que el juego está en marcha, también minimizado o de fondo. «Delante» es la parte con su ventana en primer plano. Si tienes dos juegos a la vez, suman los dos. Solo se mide con el programa en marcha"+(horas.length?`; la primera anotación es del ${fd(prim,{day:"numeric",month:"long",year:"numeric"})}.`:"."));
@@ -794,18 +947,209 @@ const oidas=new Set();
 function alarmasSonando(){
   const s=D.alarmas?.sonando||[],p=(D.alarmas?.lista||[]).filter(cuando).length;
   poner("sonando",s.map(a=>`<div class="suena"><strong>${esc(a.nombre)}</strong><span>${a.tipo=="cuenta"?"Cuenta atrás terminada":"Alarma"}, ${hora(a.desde)}</span>${bA(a,"posponer","Posponer 5 min")}${bA(a,"parar","Parar")}</div>`).join(""));
-  poner("navAlarmas","Alarmas"+(p?` (${p})`:""));
+  poner("navAlarmas","Alarmas"+(p?`<b class="cta">${p}</b>`:""));
   const t=s.length?"Alarma: "+s[0].nombre:"PC Local Tracker";if(document.title!=t)document.title=t;
   for(const a of s){const k=a.id+"-"+a.desde;if(!oidas.has(k)){oidas.add(k);if(!D.sistema.fondo&&window.Notification?.permission=="granted"&&Date.now()/1000-a.desde<60)try{new Notification(a.nombre,{body:a.tipo=="cuenta"?"Cuenta atrás terminada":"Alarma",tag:"alarma"+k})}catch{}}}
 }
+
+/* ---------- Calculadora ---------- */
+/* Fracciones exactas: 0,1 + 0,2 da 0,3 */
+const mcd=(a,b)=>{while(b)[a,b]=[b,a%b];return a<0n?-a:a};
+const Q=(a,b=1n)=>{if(b<0n){a=-a;b=-b}const g=mcd(a,b);return[a/g,b/g]};
+const qs=s=>{const[i,d=""]=s.replace("-","").split("."),v=BigInt((i||"0")+d);return Q(s[0]=="-"?-v:v,10n**BigInt(d.length))};
+const qMas=(x,y)=>Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1]),qPor=(x,y)=>Q(x[0]*y[0],x[1]*y[1]),qNeg=x=>[-x[0],x[1]];
+const qEntre=(x,y)=>{if(!y[0])throw new Error("No se puede dividir entre 0");return Q(x[0]*y[1],x[1]*y[0])};
+const CIEN=[100n,1n];
+function qt([a,b]){ // a texto, con 10 decimales (más si el número es muy pequeño)
+  const neg=a<0n;if(neg)a=-a;let d=10;while(a&&d<40&&a*10n**BigInt(d)<b*10n**9n)d++;
+  const s=((a*10n**BigInt(d)*2n+b)/(2n*b)).toString().padStart(d+1,"0"),f=s.slice(-d).replace(/0+$/,""),t=s.slice(0,-d)+(f?"."+f:"");
+  return(neg&&t!="0"?"-":"")+t}
+const guardado=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+let cDec=guardado("calcDecimal")=="."?".":",",cT=[],cHecha="",cModo="de",cPegado=null,cReg=null;
+const ver=(t,miles=true)=>t.replace(/(\d+)(?:\.(\d*))?/g,(m,i,d)=>(miles?i.replace(/\B(?=(\d{3})+$)/g,cDec==","?".":","):i)+(d===undefined?"":cDec+d)).replace(/-/g,"−");
+const SIG={"+":"+","-":"−","*":"×","/":"÷"};
+const nTxt=x=>x.s??qt(x.r),nVal=x=>x.r??qs(x.s);
+const cTexto=t=>t.map((x,i)=>typeof x=="string"?` ${SIG[x]} `:(i&&nTxt(x)[0]=="-"?`(${nTxt(x)})`:nTxt(x))+(x.p?"%":"")).join("");
+const cLimpia=()=>typeof cT.at(-1)=="string"?cT.slice(0,-1):cT;
+/* Primero × y ÷. En «200 + 10%», el 10 % es de lo que hay delante */
+function cEvaluar(t){
+  let tot=null,i=0;
+  while(i<t.length){
+    const sg=i?t[i++]:"+",x=t[i++];let v=nVal(x),solo=true;if(x.p)v=qEntre(v,CIEN);
+    while(t[i]=="*"||t[i]=="/"){solo=false;const o=t[i++],y=t[i++];let w=nVal(y);if(y.p)w=qEntre(w,CIEN);v=o=="*"?qPor(v,w):qEntre(v,w)}
+    if(x.p&&solo&&tot)v=qPor(tot,v);
+    tot=tot?qMas(tot,sg=="-"?qNeg(v):v):v}
+  return tot}
+
+/* Leer números pegados: decide si el punto y la coma son decimales o de miles */
+function leerNumeros(txt,fuerza){
+  if(txt.length>20000)throw new Error("El texto pegado es demasiado largo");
+  let t=txt.split(/[\r\n]+/).map(l=>{const k=l.indexOf("=");return k<0?l:/\d/.test(l.slice(0,k))?l.slice(0,k):l.slice(k+1)}).join("\n")
+    .replace(/[\u00a0\u202f\u2009]/g," ").replace(/(\d)['’](?=\d{3})/g,"$1").replace(/[−–]/g,"-").replace(/÷/g,"/").replace(/[×·]/g,"*").replace(/(\d%?\s*)[xX](?=\s*\d)/g,"$1*");
+  if(/\([^)]*\d|\d[^(]*\)/.test(t))throw new Error("No admite paréntesis: pega los números por partes");
+  t=t.replace(/(?<![\d.,])\d{1,3}(?: \d{3})+(?!\d)/g,m=>m.replaceAll(" ",""));
+  const it=[...t.matchAll(/(\d+(?:[.,]\d+)*|[.,]\d+)(?:[eE]([+-]?\d{1,3})(?![\w.,]))?(\s*%)?|[-+*/](?=[\s€$£+-]*[.,]?\d)/g)];
+  const pistas=new Set(),nums=new Map();
+  for(const m of it)if(m[1]){
+    const s=m[1],ult=Math.max(s.lastIndexOf("."),s.lastIndexOf(",")),c=s[ult],otro=c=="."?",":".",g=s.split(c);
+    let k;
+    if(ult<0)k={};
+    else if(s.includes(otro)){if(g.length>2)throw new Error(`No reconozco el número «${s}»`);k={dec:c}}
+    else if(g.length>2){if(!/^\d{1,3}$/.test(g[0])||g.slice(1).some(x=>x.length!=3))throw new Error(`No reconozco el número «${s}»`);k={dec:otro}}
+    else if(g[1].length==3&&/^[1-9]\d{0,2}$/.test(g[0]))k={duda:true};
+    else k={dec:c};
+    if(k.dec)pistas.add(k.dec);nums.set(m,k)}
+  if(!nums.size)throw new Error("No hay ningún número en lo que has pegado");
+  const comun=pistas.size==1?[...pistas][0]:null,dudas=[],tok=[];let sumados=0,sg="";
+  for(const m of it){
+    if(!m[1]){if(typeof tok.at(-1)=="object")tok.push(m[0]);else if(m[0]=="-")sg=sg?"":"-";continue}
+    const k=nums.get(m),dec=k.dec||fuerza||comun||cDec;if(k.duda&&(fuerza||!comun))dudas.push(m[1]);
+    let s=m[1].replaceAll(dec=="."?",":".","").replace(",",".");if(s[0]==".")s="0"+s;
+    if(s.length>31)throw new Error("El número tiene demasiadas cifras");
+    if(m[2]){const e=+m[2];if(Math.abs(e)>30)throw new Error("El número es demasiado grande");const p=[10n**BigInt(Math.abs(e)),1n];s=qt(e<0?qEntre(qs(s),p):qPor(qs(s),p))}
+    s=s.replace(/^0+(?=\d)/,"");
+    if(typeof tok.at(-1)=="object"){tok.push("+");sumados++}
+    tok.push({s:sg+s,p:!!m[3]});sg=""}
+  if(tok.length>801)throw new Error("Son demasiados números de una vez (máximo 400)");
+  return{tok,dudas,dec:fuerza||cDec,sumados}}
+const leerUno=t=>{const r=leerNumeros(t);if(r.tok.length!=1)throw new Error("Escribe un solo número en cada casilla");return r.tok[0]};
+
+/* Sonidos hechos al momento, sin archivos; el audio se apaga solo a los pocos segundos */
+let cAudio,cCalla;
+function sonar(q){
+  if(!$("cSon").checked)return;
+  try{cAudio??=new AudioContext();cAudio.resume();clearTimeout(cCalla);cCalla=setTimeout(()=>cAudio.suspend(),3000);
+    const notas={num:[[720,0,.05]],op:[[520,0,.06]],borra:[[340,0,.06]],igual:[[660,0,.1],[990,.09,.2]],mal:[[190,0,.2]]}[q];
+    for(const[f,en,dura]of notas){const o=cAudio.createOscillator(),g=cAudio.createGain(),t=cAudio.currentTime+.01+en;
+      o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.005);g.gain.exponentialRampToValueAtTime(.0005,t+dura);
+      o.connect(g).connect(cAudio.destination);o.start(t);o.stop(t+dura+.02)}
+  }catch(e){console.error(e)}}
+
+const cAviso=(h="")=>{poner("cMsg",h);$("cMsg").hidden=!h};
+const TEC=[["C","C","Borrar todo"],["±","±","Cambiar de signo"],["%","%","Por ciento"],["/","÷","Dividir"],..."789".split(""),["*","×","Multiplicar"],..."456".split(""),["-","−","Restar"],..."123".split(""),["+","+","Sumar"],"0",[",",",","Decimal"],["<","⌫","Borrar la última cifra"],["=","=","Calcular"]];
+$("cTeclas").innerHTML=TEC.map(x=>{const[k,t,l]=typeof x=="string"?[x,x,x]:x;return`<button data-k="${k}" aria-label="${l}" class="${k=="="?"ig":/\d|,/.test(k)?"":"op"}">${t}</button>`}).join("");
+const CMODOS={de:["Calcular el %",(b,p)=>qPor(b,p),(b,p)=>`${p}% de ${b}`],mas:["Sumar el %",(b,p)=>qMas(b,qPor(b,p)),(b,p)=>`${b} + ${p}%`],menos:["Descontar el %",(b,p)=>qMas(b,qNeg(qPor(b,p))),(b,p)=>`${b} - ${p}%`],sin:["Quitar el % ya incluido",(b,p)=>qEntre(b,qMas([1n,1n],p)),(b,p)=>`${b} sin el ${p}% incluido`]};
+const CHIPS=[5,10,15,20,21,25,30,40,50,75];
+$("cModos").innerHTML=Object.entries(CMODOS).map(([k,m])=>`<button data-m="${k}">${m[0]}</button>`).join("");
+function cBase(){const t=cLimpia();if(!t.length||t.length==1&&t[0].s=="-")return null;try{const v=cEvaluar(t),x=cTexto(t);return{v,x:t.length>1?`(${x})`:x}}catch{return null}}
+function cPintar(){
+  const t=cTexto(cT)||"0",b=cBase();
+  let arriba=cHecha?ver(cHecha)+" =":"";
+  if(!cHecha&&b&&(cT.length>2||cT[0].p))arriba="= "+ver(qt(b.v));
+  poner("cArriba",esc(arriba)||"&nbsp;");poner("cGrande",esc(ver(t)));$("cGrande").classList.toggle("l",t.length>17);
+  $("cTeclas").querySelector('[data-k=","]').textContent=cDec;
+  for(const x of $("cModos").children)x.setAttribute("aria-pressed",x.dataset.m==cModo);
+  poner("cBase",b?`Sobre <strong>${esc(ver(qt(b.v)))}</strong>, el número de la calculadora. Pulsa uno para pasarlo a la calculadora.`:"Escribe o pega un número en la calculadora y verás aquí los resultados.");
+  poner("cChips",CHIPS.map(p=>`<button data-p="${p}"${b?"":" disabled"}><b>${p} %</b><span class="sec">${b?esc(ver(cDos(CMODOS[cModo][1](b.v,Q(BigInt(p),100n))))):"—"}</span></button>`).join(""));
+}
+const cDos=q=>{const t=qt(q);return t.replace(/(\.\d{4})\d+$/,"$1…")};
+function cResultado(op,r){ // muestra el resultado y lo apunta
+  cT=[{r,p:false}];cHecha=op;cAviso();sonar("igual");cPintar();cAnotar(op,qt(r))}
+function cFallo(e){sonar("mal");cAviso(esc(e.message))}
+function cTecla(k){
+  const u=cT.at(-1),num=typeof u=="object",viejo=cHecha;
+  if(k!="=")cAviso();
+  if(k=="="){
+    const t=cLimpia();if(!t.length||t.length==1&&!t[0].p){sonar("op");return}
+    try{if(t.some(x=>x.s=="-"))return;cResultado(cTexto(t),cEvaluar(t))}catch(e){cFallo(e)}return}
+  sonar(/[\d,]/.test(k)?"num":/[C<]/.test(k)?"borra":"op");cHecha="";
+  if(/\d/.test(k)){
+    if(viejo||!cT.length)cT=[{s:k}];
+    else if(!num)cT.push({s:k});
+    else if(u.p||u.r)cT[cT.length-1]={s:k};
+    else if(u.s.replace(/\D/g,"").length<30)u.s=/^-?0$/.test(u.s)?u.s.replace("0",k):u.s+k}
+  else if(k==","){
+    if(viejo||!cT.length)cT=[{s:"0."}];
+    else if(!num)cT.push({s:"0."});
+    else if(u.p||u.r)cT[cT.length-1]={s:"0."};
+    else if(!u.s.includes("."))u.s+=u.s=="-"?"0.":"."}
+  else if(k=="C")cT=[];
+  else if(k=="<"){
+    if(viejo)cT=[];
+    else if(!num)cT.pop();
+    else if(u.p)u.p=false;
+    else{const s=nTxt(u).slice(0,-1);if(s&&s!="-")cT[cT.length-1]={s};else cT.pop()}}
+  else if(k=="±"){if(num){const s=nTxt(u);if(u.r)cT[cT.length-1]={r:qNeg(u.r),p:u.p};else u.s=s[0]=="-"?s.slice(1)||"0":"-"+s}}
+  else if(k=="%"){if(num&&u.s!="-")u.p=true;else if(viejo)cHecha=viejo}
+  else if(!cT.length){if(k=="-")cT=[{s:"-"}]}
+  else if(num){if(u.s!="-"&&cT.length<801)cT.push(k)}
+  else cT[cT.length-1]=k;
+  cPintar()}
+function cPegarTexto(txt,fuerza){
+  try{
+    const antes=fuerza?cPegado.antes:{t:cT.map(x=>typeof x=="string"?x:{...x}),h:cHecha},r=leerNumeros(txt,fuerza);
+    const b=antes.h?[]:typeof antes.t.at(-1)=="object"?antes.t.slice(0,-1):antes.t;
+    if(b.length+r.tok.length>801)throw new Error("Son demasiados números de una vez (máximo 400)");
+    cPegado={txt,antes,dec:r.dec};cT=[...b,...r.tok];cHecha="";sonar("num");
+    const m=[];
+    if(r.sumados)m.push(`He puesto un «+» entre los números que venían sueltos (${r.sumados+1} en total).`);
+    if(r.dudas.length){const d=r.dudas[0],esDec=d.includes(r.dec);m.push(`«${esc(d)}» puede leerse de dos formas. Lo he tomado como ${esDec?"decimal":"miles"}. <button id="cDuda">Es ${esDec?"de miles":"decimal"}</button>`)}
+    cAviso(m.join(" "));cPintar()}
+  catch(e){cFallo(e)}}
+$("cMsg").onclick=e=>{if(e.target.id=="cDuda")cPegarTexto(cPegado.txt,cPegado.dec==","?".":",")};
+const enCalc=e=>seccion=="calculadora"&&!e.target.closest?.("input:not([type=checkbox]),select,textarea");
+// Que el botón pulsado con el ratón no se quede con el foco: si no, Intro lo repetiría en vez de calcular
+$("s-calculadora").addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()});
+$("cTeclas").onclick=e=>{const b=e.target.closest("button");if(b)cTecla(b.dataset.k)};
+addEventListener("keydown",e=>{
+  if(!enCalc(e)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key=="Enter"&&e.target.closest?.("button,a"))return;
+  const k={Enter:"=",Backspace:"<",Escape:"C",Delete:"C",".":",",x:"*",X:"*"}[e.key]||e.key;
+  if(/^[\d,+\-*\/%=<C]$/.test(k)&&e.key!="C"&&e.key!="<"){e.preventDefault();cTecla(k)}});
+addEventListener("paste",e=>{if(enCalc(e)){e.preventDefault();cPegarTexto(e.clipboardData.getData("text"))}});
+const cCopia=()=>{const b=cBase();return b&&ver(qt(b.v),false).replace("−","-")};
+addEventListener("copy",e=>{const c=enCalc(e)&&!String(getSelection())&&cCopia();if(c){e.preventDefault();e.clipboardData.setData("text/plain",c);cAviso("Copiado: "+esc(c))}});
+$("cPegar").onclick=async()=>{let t;try{t=await navigator.clipboard.readText()}catch{cAviso(`El navegador no deja leer lo copiado con este botón. Usa ${MAC?"⌘V":"Ctrl+V"}.`);return}cPegarTexto(t)};
+$("cCopiar").onclick=async()=>{const c=cCopia();if(!c){cAviso("No hay ningún resultado que copiar.");return}try{await navigator.clipboard.writeText(c);cAviso("Copiado: "+esc(c))}catch{cAviso(`No se pudo copiar. Usa ${MAC?"⌘C":"Ctrl+C"}.`)}};
+$("cFmt").value=cDec;$("cFmt").onchange=()=>{cDec=$("cFmt").value;guardado("calcDecimal",cDec);cAviso();cPintar();cPintarReg()};
+$("cSon").checked=guardado("calcSonido")!="0";$("cSon").onchange=()=>{guardado("calcSonido",$("cSon").checked?"1":"0");sonar("num")};
+$("cModos").onclick=e=>{const m=e.target.dataset.m;if(m){cModo=m;sonar("op");cPintar()}};
+function cPorcentaje(p){ // p: el número tal como se escribe, sin %
+  const b=cBase();if(!b)throw new Error("Escribe antes un número en la calculadora");
+  const m=CMODOS[cModo];cResultado(m[2](b.x,p),m[1](b.v,qEntre(qs(p),CIEN)))}
+$("cChips").onclick=e=>{const b=e.target.closest("button");if(b)try{cPorcentaje(b.dataset.p)}catch(x){cFallo(x)}};
+$("cOtro").onsubmit=e=>{e.preventDefault();try{cPorcentaje(leerUno($("cP").value).s)}catch(x){cFallo(x)}};
+$("cComp").onsubmit=e=>{e.preventDefault();
+  try{const a=leerUno($("cA").value).s,b=leerUno($("cB").value).s,va=qs(a),vb=qs(b),es=e.submitter?.value!="var";
+    if(!(es?vb:va)[0])throw new Error(es?"B no puede ser 0":"A no puede ser 0");
+    const q=es?qPor(qEntre(va,vb),CIEN):qPor(qEntre(qMas(vb,qNeg(va)),va[0]<0n?qNeg(va):va),CIEN),r=(!es&&q[0]>0n?"+":"")+qt(q)+"%",op=es?`${a} respecto a ${b}`:`Cambio de ${a} a ${b}`;
+    $("cCompR").textContent=ver(`${op} = ${r}`);sonar("igual");cAnotar(op,r)}
+  catch(x){sonar("mal");$("cCompR").textContent=x.message}};
+
+/* Registro del día, guardado por el programa */
+const cDia=d=>new Date(d+"T12:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
+const cTarde=new Set(),cBajados=new Set();
+async function cPedir(cuerpo){try{cReg=await api("/api/calculadora",cuerpo);cReg.t=Date.now();cPintarReg();return true}catch(e){$("cErr").textContent="No se pudo usar el registro: "+e.message}}
+const cAnotar=(operacion,resultado)=>cPedir({accion:"anotar",operacion,resultado});
+function cBajar(dia){const a=document.createElement("a");a.href=`/api/calculadora/txt?dia=${dia}&decimal=${encodeURIComponent(cDec)}`;a.download="";document.body.append(a);a.click();a.remove()}
+function cPintarReg(){
+  if(!cReg)return;
+  const h=cReg.lineas;$("cExp").disabled=$("cBor").disabled=!h.length;
+  poner("cLista",h.length?`<table><tr><th>Hora</th><th>Operación</th><th class="r">Resultado</th></tr>${h.map(([i,t,o,r])=>`<tr><td>${hora(t)}</td><td>${esc(ver(o.length>300?o.slice(0,300)+"…":o))}</td><td class="r"><button class="enl" data-r="${esc(r)}" title="Usar en la calculadora">${esc(ver(r))}</button></td></tr>`).join("")}</table>${cReg.total>h.length?`<p class="porque">Se ven las últimas ${h.length} de ${cReg.total}. El TXT las lleva todas.</p>`:""}`:'<p class="porque">Todavía no hay operaciones hoy.</p>');
+  const v=cReg.pendientes.filter(([d])=>seccion=="calculadora"||!cTarde.has(d));
+  poner("calcDias",v.map(([d,k])=>`<div class="aviso"><span>${cBajados.has(d)?`Se ha pedido la descarga del registro del ${cDia(d)}. Comprueba que el TXT está en Descargas. ¿Borro ya el registro?`:`El registro de la calculadora del <strong>${cDia(d)}</strong> tiene ${k} ${k==1?"operación":"operaciones"}. ¿Lo exportas o lo borras?`}</span><span class="botones" style="margin:0"><button data-e="${d}">${cBajados.has(d)?"Exportar otra vez":"Exportar en TXT"}</button><button data-b="${d}">Borrar</button>${seccion=="calculadora"?"":`<button data-t="${d}">Más tarde</button>`}</span></div>`).join(""));
+}
+$("calcDias").onclick=e=>{const d=e.target.dataset;
+  if(d.e){cBajar(d.e);cBajados.add(d.e);cPintarReg()}else if(d.t){cTarde.add(d.t);cPintarReg()}else if(d.b)cPedir({accion:"borrar",dia:d.b})};
+$("cLista").onclick=e=>{const r=e.target.dataset.r;if(!r)return;const s=r.replace(/[+%]/g,"");
+  if(cHecha||typeof cT.at(-1)=="object"){if(cHecha)cT=[];else cT.pop()}cT.push({s,p:r.endsWith("%")});cHecha="";cAviso();sonar("num");cPintar()};
+$("cExp").onclick=()=>cBajar(cReg.hoy);
+let cSeguro;const cNo=()=>{clearTimeout(cSeguro);cSeguro=0;$("cBor").textContent="Borrar"};
+$("cBor").onclick=()=>{if(cSeguro){cNo();cPedir({accion:"borrar",dia:cReg.hoy})}else{$("cBor").textContent="¿Seguro? Pulsa otra vez para borrarlo";cSeguro=setTimeout(cNo,5000)}};
+/* En cualquier pestaña: al cambiar de día (o al abrir el panel) mira si queda un registro anterior */
+function cVigilar(){
+  const f=new Date(),hoy=`${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,"0")}-${String(f.getDate()).padStart(2,"0")}`;
+  if(!document.hidden&&(!cReg||cReg.hoy!=hoy||seccion=="calculadora")&&Date.now()-(cVigilar.t||0)>30000){cVigilar.t=Date.now();cPedir()}}
+pintar.calculadora=()=>{};
+cPintar();
 
 /* ---------- Historial ---------- */
 let rango="1h",tabla=false;
 const HG=[["Uso","%",["cpu","gpu"],["CPU","GPU"],100],["Memoria","%",["ram","vram"],["RAM","VRAM"],100],["Temperatura","°C",["cpu_temp","gpu_temp"],["CPU","GPU"],100],
 ["Consumo eléctrico","W",["cpu_w","gpu_w"],["CPU","GPU"]],["Red","Mbps",["bajada","subida"],["Bajada","Subida"]],["Ping","ms",["ping"],["Ping"]],["Pérdida de paquetes","%",["perdida"],["Pérdida"],100],
 ["Actividad del disco","MB/s",["disco_r","disco_w"],["Lectura","Escritura"]],["Temperatura del disco","°C",["disco_t"],["Disco"],100]];
-$("hGraf").innerHTML=HG.map((g,i)=>`<div class="tar"><div class="fila"><h2>${g[0]} (${g[1]})</h2><div class="ley" id="hl${i}"></div></div><div class="graf" id="hg${i}"></div><div class="tabla" id="ht${i}" hidden></div></div>`).join("");
-HG.forEach((g,i)=>{G["hg"+i]=new Grafica($("hg"+i),{unidad:g[1],max:g[4],dec:1});if(g[3].length>1)leyenda("hl"+i,g[3])});
+$("hGraf").innerHTML=HG.map((g,i)=>`<div class="tar"><div class="fila"><h2>${ico(["rendimiento","ram","temp","datos","internet","pulso","pulso","discos","temp"][i])}${g[0]} (${g[1]})</h2><div class="ley" id="hl${i}"></div></div><div class="graf" id="hg${i}"></div><div class="tabla" id="ht${i}" hidden></div></div>`).join("");
+HG.forEach((g,i)=>{G["hg"+i]=new Grafica($("hg"+i),{area:1,unidad:g[1],max:g[4],dec:1});if(g[3].length>1)leyenda("hl"+i,g[3])});
 const NR={"1h":"1 hora","24h":"24 horas","7d":"7 días","30d":"30 días"};
 $("hRangos").innerHTML=Object.keys(NR).map(r=>`<button data-r="${r}" aria-pressed="${r==rango}">${NR[r]}</button>`).join("");
 $("hRangos").onclick=e=>{const r=e.target.dataset.r;if(!r)return;rango=r;for(const b of $("hRangos").children)b.setAttribute("aria-pressed",b.dataset.r==r);cargarHistorial()};
@@ -827,10 +1171,89 @@ async function cargarHistorial(){
   }catch(e){console.error(e)}
 }
 
+/* ---------- Consumo eléctrico y coste ---------- */
+// zD: [fecha, dia, segundos, kWh de cpu, gráfica, monitores y resto, coste, segundos sin leer cpu, y gráfica, recuperado, sesiones, su coste, sus segundos]
+let zD=[],zHasta="",zModo="m",zAncla=new Date(),zUn="eur",zAj=null,zDet=null;
+const ZN=["Procesador","Tarjeta gráfica","Monitores","Resto del PC"],ZC=[C1,C2,"#a06be8","#bf7f45"],ZM={d:"Día",m:"Mes",a:"Año",t:"Todo"};
+const eur=v=>n(v,v>=.0005&&v<.1?3:2)+" €",kwh=v=>n(v,v<10?2:1)+" kWh";
+const corto=v=>Number(v.toPrecision(3)).toLocaleString("es-ES");
+const zSuma=(f,i)=>f.reduce((a,x)=>a+x[i],0),zKwh=f=>zSuma(f,3)+zSuma(f,4)+zSuma(f,5)+zSuma(f,6);
+const zRango=(m=zModo,f=zAncla,k=0)=>m=="t"?[zD[0]?.[0]||hoy0(),rangoP("d")[1]]:rangoP(m,f,k);
+const zLargo=t=>{const f=new Date(t*1000);return zModo=="d"?`${nomP("d",f)}, de ${f.getHours()} a ${f.getHours()+1} h`:nomP({m:"d",a:"m",t:"a"}[zModo],f)};
+G.gZ=new Grafica($("gZ"),{barras:1,total:1,minMax:.1,vacio:"Sin datos en este periodo",fmt:v=>zUn=="eur"?eur(v):kwh(v),eje:v=>corto(v)+(zUn=="eur"?" €":" kWh"),
+  etqEje:t=>{const f=new Date(t*1000);return zModo=="d"?f.getHours()+" h":zModo=="m"?dia(t):zModo=="a"?fd(f,{month:"short"}):String(f.getFullYear())},etq:zLargo,
+  clic:i=>zIr({d:"d",m:"d",a:"m",t:"a"}[zModo],new Date(G.gZ.d.t[i]*1000))});
+poner("lZ",ZN.map((x,i)=>`<span>${pinta(ZC[i])}${x}</span>`).join(""));
+$("zModos").innerHTML=Object.entries(ZM).map(([k,x])=>`<button data-m="${k}">${x}</button>`).join("");
+$("zModos").onclick=e=>{const m=e.target.dataset.m;if(m)zIr(m,zAncla)};
+$("zUnidad").onclick=e=>{const u=e.target.dataset.u;if(u){zUn=u;dibujarEnergia()}};
+function zIr(m,f){zModo=m;const h=hoy0();zAncla=f>h?h:f;zDet=null;cargarEnergia()}
+$("zAnt").onclick=()=>zIr(zModo,zRango(zModo,zAncla,-1)[0]);$("zSig").onclick=()=>zIr(zModo,zRango(zModo,zAncla,1)[0]);$("zHoy").onclick=()=>zIr(zModo,hoy0());
+$("zPer").onchange=e=>zIr(zModo,new Date(+e.target.value));
+$("zDia").onchange=e=>{const[y,m,d]=e.target.value.split("-").map(Number);if(y>1999)zIr("d",F(y,m-1,d))};
+$("zTabla").onclick=e=>{const b=e.target.closest("[data-ir]");if(b){const[y,m,d]=b.dataset.f.split("-").map(Number);zIr(b.dataset.ir,F(y,m-1,d))}};
+function zGuarda(r,desde=""){
+  zD=(desde?zD.filter(x=>x[1]<desde):[]).concat(r.dias.map(x=>[F(+x[0].slice(0,4),+x[0].slice(5,7)-1,+x[0].slice(8)),...x]));zAj=r.ajustes}
+async function cargarEnergia(){
+  try{const desde=zHasta,hoy=isoD(new Date());zGuarda(await api("/api/energia"+(desde?"?desde="+desde:"")),desde);zHasta=hoy;
+    if(zModo=="d"){const k=isoD(zAncla),r=await api("/api/energia/dia?dia="+k);if(zModo!="d"||isoD(zAncla)!=k)return;zDet=r}
+    $("zErr").textContent="";zAjustes();dibujarEnergia()}
+  catch(e){$("zErr").textContent="No se pudo leer el consumo eléctrico: "+e.message}
+}
+function dibujarEnergia(){
+  const R=zRango(),f=en(R,zD),prim=zD[0]?.[0]||hoy0(),h=hoy0(),tot=zSuma(f,7),k=zKwh(f),ses=zSuma(f,11),B=(m,d)=>bF(m,d).replace(/<button /,'<button type="button" ');
+  for(const b of $("zModos").children)b.setAttribute("aria-pressed",b.dataset.m==zModo);
+  for(const b of $("zUnidad").children)b.setAttribute("aria-pressed",b.dataset.u==zUn);
+  $("zAnt").disabled=zModo=="t"||R[0]<=prim;$("zSig").disabled=zModo=="t"||R[1]>h;$("zHoy").disabled=zModo=="t"||(R[0]<=h&&R[1]>h);
+  $("zDia").hidden=zModo!="d";$("zPer").hidden=zModo=="d"||zModo=="t";$("zDia").min=isoD(prim);$("zDia").max=isoD(h);$("zDia").value=isoD(zAncla);
+  if(zModo=="m"||zModo=="a"){
+    const p=new Map([[+R[0],0],[+rangoP(zModo)[0],0]]);for(const x of zD){const q=+rangoP(zModo,x[0])[0];p.set(q,(p.get(q)||0)+x[7])}
+    if(document.activeElement!=$("zPer"))poner("zPer",[...p].sort((a,b)=>b[0]-a[0]).map(([q,v])=>`<option value="${q}">${esc(nomP(zModo,new Date(q)))} · ${eur(v)}</option>`).join(""));$("zPer").value=+R[0]}
+  // Totales
+  const T=(a,b,c)=>`<div><div class="sec">${a}</div><div class="num">${b}</div><div class="sec">${c}</div></div>`;
+  poner("zTot",T(zModo=="t"?"Coste de todo el registro":"Coste total, "+esc(nomP(zModo,zAncla).toLowerCase()),f.length?eur(tot):"—",f.length?kwh(k)+" en "+durar(zSuma(f,2)):"Sin datos en este periodo")+
+    (zModo=="d"?"":T("Media por día encendido",f.length?eur(tot/f.length):"—",f.length?`${n(f.length)} ${f.length==1?"día":"días"}, ${kwh(k/f.length)} cada uno`:""))+
+    T("Media por sesión",ses?eur(zSuma(f,12)/ses):"—",ses?`${n(ses)} ${ses==1?"sesión":"sesiones"}, ${durar(zSuma(f,13)/ses)} de media`:"Ninguna empezó en este periodo"));
+  // Gráfica
+  let t,v;const parte=(x,i)=>{const q=x[3]+x[4]+x[5]+x[6];return zUn=="eur"?(q?x[7]*x[3+i]/q:0):x[3+i]},junta=fs=>fs.length?[0,1,2,3].map(i=>fs.reduce((a,x)=>a+parte(x,i),0)):[null,null,null,null];
+  const [a,b]=R;$("zTit").lastChild.data=(zUn=="eur"?"Coste":"Consumo")+{d:" por hora",m:" por día",a:" por mes",t:" por año"}[zModo];
+  if(zModo=="d"){t=Array.from({length:24},(_,i)=>+new Date(a.getFullYear(),a.getMonth(),a.getDate(),i)/1000);v=t.map((_,i)=>junta((zDet?.horas||[]).filter(x=>x[0]==i).map(x=>[0,...x])))}
+  else{const bs=[];for(let i=0;;i++){const x=zModo=="m"?F(a.getFullYear(),a.getMonth(),1+i):zModo=="a"?F(a.getFullYear(),i):F(a.getFullYear()+i);bs.push(x);if(x>=b)break}
+    t=bs.slice(0,-1).map(x=>x/1000);v=t.map((_,i)=>junta(en([bs[i],bs[i+1]],zD)))}
+  G.gZ.datos(t,ZN.map((nombre,i)=>({nombre,color:ZC[i],v:v.map(x=>x[i])})));
+  // Tabla
+  if(zModo=="d"){$("zTabH").lastChild.data="Sesiones que empezaron este día";
+    poner("zTabla",tablaDe(["Inicio","Fin","Encendido","Consumo","Coste"],(zDet?.sesiones||[]).map(s=>[hora(s[0]),D?.energia?.sesion.inicio==s[0]?"En marcha":fecha(s[1]),durar(s[2]),kwh(s[3]),eur(s[4])]).reverse(),"Ninguna sesión empezó este día."))}
+  else{const c={m:"d",a:"m",t:"a"}[zModo],g=new Map();for(const x of f){const q=+rangoP(c,x[0])[0];g.set(q,[...(g.get(q)||[]),x])}
+    $("zTabH").lastChild.data={m:"Días registrados",a:"Meses registrados",t:"Años registrados"}[zModo];
+    const filas=[...g].reverse().map(([q,x])=>[B(c,new Date(q)),durar(zSuma(x,2)),kwh(zKwh(x)),n(zSuma(x,11)),eur(zSuma(x,7))]);if(filas.length)filas.push(["<strong>Total</strong>",durar(zSuma(f,2)),kwh(k),n(ses),`<strong>${eur(tot)}</strong>`]);
+    poner("zTabla",tablaDe([{d:"Día",m:"Mes",a:"Año"}[c],"Encendido","Consumo","Sesiones","Coste"],filas,"Sin datos en este periodo."))}
+  // Lo que falta o se supone
+  const falta=[["del procesador",zSuma(f,8)],["de la tarjeta gráfica",zSuma(f,9)]].filter(x=>x[1]>=300).map(([x,s])=>`Faltan los vatios ${x} durante ${durar(s)}: no se pudieron leer y no están sumados.`),rec=f.filter(x=>x[10]);
+  poner("zNota",[...falta,...(rec.length?[`Hasta el ${fd(rec.at(-1)[0],{day:"numeric",month:"long",year:"numeric"})}, parte de los datos se ha calculado con el historial que ya había y supone que los monitores estaban encendidos.`]:[])].join(" "));
+}
+function zVivo(){
+  const e=D.energia;if(!e){poner("zAhora",ND+fallo("energia"));return}
+  const w=e.w,s=e.sesion,V=x=>x==null?ND:n(x)+" W";
+  poner("zAhora",`<div class="dos"><div><div class="sec">Ahora mismo</div><div class="num">${n(w.total)} <small>W</small></div><div class="sec">${eur(w.total/1000*(zAj?.precio??0))} por hora</div></div><div><div class="sec">Esta sesión</div><div class="num">${eur(s.coste)}</div><div class="sec">${kwh(s.kwh)} en ${durar(s.seg)}, desde ${isoD(new Date(s.inicio*1000))==isoD(new Date())?"las "+hora(s.inicio):"el "+fecha(s.inicio)}</div></div></div>`+
+    dl([["Procesador (medido)",V(w.cpu)],["Tarjeta gráfica (medida)",V(w.gpu)],[`Monitores encendidos: ${w.encendidos} (estimado)`,V(w.monitores)],["Resto del PC (estimado)",V(w.resto)]])+(w.cpu==null?`<p class="porque">Procesador: ${esc(D.motivos.cpu)}</p>`:"")+(w.gpu==null&&D.motivos.gpu?`<p class="porque">Tarjeta gráfica: ${esc(D.motivos.gpu)}</p>`:""));
+}
+function zAjustes(){  // no se rehace mientras se está editando
+  const k=JSON.stringify(zAj);if(!zAj||$("zForm")._k==k||$("zForm").contains(document.activeElement))return;$("zForm")._k=k;
+  const c=(t,u,v,x)=>`<div class="ajuste"><label>${esc(t)}</label><span><input type="number" step="any" min="0" value="${v}" ${x} aria-label="${esc(t)}"> <span class="sec">${u}</span></span></div>`;
+  $("zForm").innerHTML=c("Precio de la luz, con impuestos","€/kWh",zAj.precio,'data-z="precio"')+Object.entries(zAj.monitores).map(([m,v])=>c("Monitor "+m,"W",v,`data-mon="${esc(m)}"`)).join("")+
+    c("Resto del PC: placa, RAM, discos, ventiladores","W",zAj.resto,'data-z="resto"')+c(MAC?"Eficiencia del alimentador":"Eficiencia de la fuente","%",zAj.eficiencia,'data-z="eficiencia"')+
+    `<div class="fila" style="margin-top:14px;justify-content:flex-start"><button class="pri">Guardar</button><label><input type="checkbox" id="zTodo"> Aplicar también a los días anteriores</label><span class="sec" id="zMsg" role="status"></span></div>`}
+$("zForm").noValidate=true;
+$("zForm").onsubmit=async e=>{e.preventDefault();const f=$("zForm"),v=i=>i.value===""?null:Number(i.value),c={monitores:{},todo:$("zTodo").checked};
+  for(const i of f.querySelectorAll("[data-z]"))c[i.dataset.z]=v(i);for(const i of f.querySelectorAll("[data-mon]"))c.monitores[i.dataset.mon]=v(i);
+  try{zGuarda(await api("/api/energia",c));f._k=null;document.activeElement.blur();zAjustes();$("zMsg").textContent=c.todo?"Guardado y recalculado todo":"Guardado. Vale desde hoy";if(zModo=="d")cargarEnergia();else dibujarEnergia()}
+  catch(x){$("zMsg").textContent="No se ha guardado. "+x.message}};
+
 /* ---------- Avisos ---------- */
 const AJ=[["cpu_temp","Temperatura del procesador","°C o más"],["gpu_temp","Temperatura de la tarjeta gráfica","°C o más"],["ssd_temp","Temperatura de los SSD","°C o más"],["hdd_temp","Temperatura de los discos duros","°C o más"],["disco_libre","Disco casi lleno","% libre o menos"],["conexion","Conexión caída","segundos o más"],["descarga","Descarga terminada","MB o más"]];
 function pintarAjustes(){
-  $("aForm").innerHTML=AJ.map(([k,t,u])=>`<div class="ajuste"><label><input type="checkbox" id="c-${k}" ${ajustes[k].activo?"checked":""}> ${t}</label><span><input type="number" id="v-${k}" value="${ajustes[k].valor}" aria-label="${t}: límite"> <span class="sec">${u}</span></span></div>`).join("")+'<div class="fila" style="margin-top:14px"><button>Guardar</button><span id="aMsg" class="sec" role="status"></span></div>';
+  $("aForm").innerHTML=AJ.map(([k,t,u])=>`<div class="ajuste"><label><input type="checkbox" id="c-${k}" ${ajustes[k].activo?"checked":""}> ${t}</label><span><input type="number" id="v-${k}" value="${ajustes[k].valor}" aria-label="${t}: límite"> <span class="sec">${u}</span></span></div>`).join("")+'<div class="fila" style="margin-top:14px"><button class="pri">Guardar</button><span id="aMsg" class="sec" role="status"></span></div>';
 }
 $("aForm").noValidate=true;
 $("aForm").onsubmit=async e=>{e.preventDefault();
@@ -862,7 +1285,7 @@ function avisosActivos(){
   const ver=D.avisos.filter(a=>!a.quitado),btn=a=>`<button data-q="${a.id}" aria-label="Quitar aviso: ${esc(a.mensaje)}">Quitar</button>`;
   poner("avisosActivos",ver.map(a=>`<div class="aviso"><span>${est("mal","Aviso")} ${esc(a.mensaje)} <span class="sec">desde las ${hora(a.inicio)}</span></span>${btn(a)}</div>`).join("")+(ver.length>1?`<button data-q="${ver.map(a=>a.id).join()}">Quitar todos</button>`:""));
   poner("noticias",D.noticias.map(a=>`<div class="aviso"><span>${esc(a.mensaje)}</span>${btn(a)}</div>`).join(""));
-  poner("navAvisos","Avisos"+(D.avisos.length?` (${D.avisos.length})`:""));
+  poner("navAvisos","Avisos"+(D.avisos.length?`<b class="cta">${D.avisos.length}</b>`:""));
   for(const a of[...D.avisos,...D.noticias])if(!vistos.has(a.id)){vistos.add(a.id);
     if(!a.quitado&&!D.sistema.fondo&&window.Notification?.permission=="granted"&&Date.now()/1000-a.inicio<60)try{new Notification("PC Local Tracker",{body:a.mensaje,tag:"aviso"+a.id})}catch{}}
 }
@@ -870,22 +1293,24 @@ function avisosActivos(){
 /* ---------- Navegación y conexión ---------- */
 function refrescar(){
   if(!D||document.hidden)return;  // oculta: no se dibuja nada, para no gastar
-  const s=D.sistema;poner("equipo",esc([s.cpu?.replace(/ \d+-Core Processor/,""),s.gpu?.replace("NVIDIA GeForce ","")].filter(Boolean).join(" · ")));
+  const s=D.sistema;poner("version",s.version?"v"+esc(s.version):"");poner("equipo",esc([s.cpu?.replace(/ \d+-Core Processor/,""),s.gpu?.replace("NVIDIA GeForce ","")].filter(Boolean).join(" · ")));
   try{pintar[seccion]()}catch(e){console.error(e)}
-  plegables();
+  cVigilar();plegables();
 }
 function ir(){
   const k=location.hash.slice(1);seccion=k in pintar&&$("s-"+k)?k:"resumen";
   for(const s of document.querySelectorAll("main>section"))s.hidden=s.id!="s-"+seccion;
   for(const a of document.querySelectorAll("nav a"))a.getAttribute("href")=="#"+seccion?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
-  $("pista").hidden=true;refrescar();plegables();
+  const v=document.querySelector("nav [aria-current]"),c=v.parentNode;c.scrollLeft=v.offsetLeft-(c.clientWidth-v.offsetWidth)/2;
+  $("pista").hidden=true;cPintarReg();refrescar();plegables();
 }
 addEventListener("hashchange",ir);document.addEventListener("visibilitychange",refrescar);
 function estadoCon(c,t){const e=$("conexion");e.className="est "+c;e.textContent=t;document.body.classList.toggle("viejo",c!="bien")}
 function conectar(){
   const w=new WebSocket(`ws://${location.host}/ws`);
   w.onopen=async()=>{try{reciente=await api("/api/reciente");ajustes=await api("/api/ajustes");if(!$("aForm").children.length)pintarAjustes()}catch{}};
-  w.onmessage=e=>{const d=JSON.parse(e.data);if(!d.ts)return;D=d;ultimo=Date.now();
+  w.onmessage=e=>{const d=JSON.parse(e.data);if(!d.ts)return;if(D?.sistema.version&&d.sistema.version&&D.sistema.version!=d.sistema.version){location.reload();return}  // el programa se ha actualizado
+    D=d;ultimo=Date.now();
     if(!reciente.length||d.ts>reciente.at(-1)[0]){reciente.push([d.ts,d.cpu.uso,d.gpu.uso,d.ram.pct,d.red.bajada,d.red.subida,d.cpu.temp,d.gpu.temp]);if(reciente.length>120)reciente.shift()}
     const nf={};for(const j of d.juegos||[]){const f=nf[j.id]=fps[j.id]||[];f.push([d.ts,j.fps,j.ms,j.ms_peor]);if(f.length>120)f.shift()}fps=nf;
     estadoCon("bien","En directo");avisosActivos();alarmasSonando();refrescar()};

@@ -41,6 +41,9 @@ try {
     Copy-Carpeta "$py\Lib" "$prog\python\Lib" @('/XD', 'site-packages', 'test', 'tests', 'idlelib', 'tkinter', 'turtledemo', 'ensurepip', '__pycache__')
     Copy-Carpeta "$raiz\.venv\Lib\site-packages" "$prog\python\Lib\site-packages" @('/XD', 'pip', 'pip-*', '__pycache__')
     foreach ($d in 'app', 'presentmon') { Copy-Carpeta "$raiz\$d" "$prog\$d" @('/XD', '__pycache__') }
+    # El panel enseña la versión: sale de Comun.cs, como la del instalador
+    if ((Get-Content "$raiz\instalador\Comun.cs" -Raw) -notmatch 'Version = "([0-9.]+)"') { throw 'No se encuentra la versión.' }
+    [IO.File]::WriteAllText("$prog\app\version.txt", $Matches[1])
     # De LibreHardwareMonitor solo hace falta la biblioteca, no su programa con ventanas
     Copy-Carpeta "$raiz\lhm" "$prog\lhm" @('/LEV:1', '/XF', 'LibreHardwareMonitor.exe*', 'Aga.Controls.*', 'OxyPlot*.dll', 'Microsoft.Win32.TaskScheduler.dll', '*.pdb', '*.xml')
     Copy-Item "$raiz\GUIA.md" $prog

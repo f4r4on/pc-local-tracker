@@ -56,6 +56,22 @@ La CPU y la placa necesitan además **PawnIO**, un controlador de bajo nivel. Ya
 - Si el panel estaba cerrado a la hora, no suena después: lo verás anotado en Alarmas y en Avisos.
 - El sonido calla solo a los 3 minutos. El aviso sigue en pantalla hasta que pulses «Parar» o «Posponer 5 min».
 
+## Consumo eléctrico y coste
+Está al final de la pestaña Historial. Es una estimación, no lo que marca el contador.
+- **Se mide:** los vatios del procesador y de la tarjeta gráfica, cada segundo.
+- **Se estima:** los monitores encendidos, el resto del equipo (35 W) y lo que pierde la fuente. Cada monitor empieza con 30 W, o con el dato del fabricante si el programa lo conoce.
+- **Precio:** empieza en 0,20 €/kWh, una media aproximada de la tarifa regulada (PVPC) de 2026 con impuestos. Cambia ese y los demás valores en «Datos para el cálculo», con los de tu factura. Los cambios valen desde hoy, salvo que marques «Aplicar también a los días anteriores».
+- **Sesión:** termina cuando el equipo pasa más de 10 minutos apagado, suspendido o con el programa cerrado.
+- **Registro:** se guarda por horas y no se borra con el tiempo. Pulsa una barra o una fecha para entrar en ese mes o día.
+
+## Calculadora
+- Escribe con los botones o con el teclado: **Intro** calcula, **Retroceso** borra una cifra y **Esc** borra todo. Primero hace las multiplicaciones y divisiones.
+- **Pegar números:** usa Ctrl+V o el botón «Pegar». Reconoce `1.234,56`, `1,234.56`, `1 234,56` y símbolos como €. Si un número puede leerse de dos formas, como `1.234`, sigue el formato elegido, te avisa y puedes cambiarlo con un botón. Si pegas varios números sueltos, los suma.
+- **Porcentajes rápidos:** con un número en la calculadora, muestra a la vez el 5 %, 10 %, 21 %… Puedes calcularlo, sumarlo, descontarlo o quitarlo si ya venía incluido (como el IVA).
+- Con la tecla **%**, `200 + 10%` da 220.
+- **Registro:** cada resultado queda anotado. Al cambiar el día, o la próxima vez que abras el panel, te pregunta si lo exportas en TXT o lo borras. Nunca se borra sin preguntar.
+- El sonido se quita con la casilla «Sonido».
+
 ## Minimizar tarjetas
 La flecha de la esquina cierra o abre cada tarjeta. Las cerradas pasan al final de su grupo y se recuerdan en ese navegador.
 

@@ -1,6 +1,6 @@
 # PC Local Tracker
 
-Programa para Windows y Mac que vigila el equipo en tiempo real: procesador, gráfica, memoria, discos, internet, dispositivos, juegos (FPS y horas), descargas y procesos. Recopila los datos en segundo plano y se ve en el navegador, solo desde el propio equipo (`127.0.0.1`). Solo lee datos: no cierra programas ni cambia ajustes.
+Programa para Windows y Mac que vigila el equipo en tiempo real: procesador, gráfica, memoria, discos, internet, dispositivos, juegos (FPS y horas), descargas, procesos y consumo eléctrico estimado. Recopila los datos en segundo plano y se ve en el navegador, solo desde el propio equipo (`127.0.0.1`). Solo lee datos: no cierra programas ni cambia ajustes.
 
 - **Cómo se usa:** [guía de Windows](GUIA.md) y [guía de Mac](GUIA-MAC.md)
 - **Requisitos en Windows:** Windows 10 u 11 de 64 bits. Lee gráficas NVIDIA, AMD e Intel; cada modelo ofrece unos datos distintos.
@@ -8,7 +8,7 @@ Programa para Windows y Mac que vigila el equipo en tiempo real: procesador, gr�
 
 ## Descargarlo
 - **Windows:** el `.exe` de la [última versión](https://github.com/f4r4on/pc-local-tracker/releases/latest). Al abrirlo, Windows puede mostrar una ventana azul («Windows protegió su PC»), porque el programa no lleva firma digital: pulsa **Más información > Ejecutar de todas formas**. Descárgalo solo desde esta página.
-- **Mac:** el `.dmg` de la [versión 1.2.0](https://github.com/f4r4on/pc-local-tracker/releases/tag/v1.2.0).
+- **Mac:** el `.dmg` de la [última versión](https://github.com/f4r4on/pc-local-tracker/releases/latest). La primera vez hay que permitirlo en Ajustes del Sistema; los pasos están en la [guía de Mac](GUIA-MAC.md).
 
 ## Crear el instalador de Windows
 Hace falta Python 3.10 o posterior, de [python.org](https://www.python.org/downloads/), y no tener el programa ya instalado.
